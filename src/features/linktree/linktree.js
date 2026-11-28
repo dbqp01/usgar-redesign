@@ -273,7 +273,7 @@ import { buildBookingMessage, nightsBetween, whatsappUrl } from './whatsappBooki
       var f = form.elements;
       var nightsOut = form.querySelector('[data-qb-nights]');
       f.checkin.min = iso(today);
-      function check() {
+      var check = function () {
         if (f.checkin.value) f.checkout.min = f.checkin.value;
         var n = nightsBetween(f.checkin.value, f.checkout.value);
         f.checkout.setCustomValidity(n > 0 ? '' : 'Check-out must be after check-in.');
@@ -281,7 +281,7 @@ import { buildBookingMessage, nightsBetween, whatsappUrl } from './whatsappBooki
         var max = Number(f.room.selectedOptions[0].dataset.max);
         var guests = Number(f.adults.value) + Number(f.children.value);
         f.children.setCustomValidity(guests > max ? 'This room sleeps ' + max + '.' : '');
-      }
+      };
       form.addEventListener('input', check);
       document.querySelectorAll('[data-quick]').forEach(function (a) {
         a.addEventListener('click', function (e) {
