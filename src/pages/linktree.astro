@@ -318,6 +318,23 @@ html.js .track { animation: strip 26s linear infinite; }
 .foot a { color: var(--color-ink-2); }
 .foot a:hover { color: var(--color-teal-deep); }
 
+/* ---------- quick booking dialog ---------- */
+.qb { width: min(34rem, calc(100% - 2 * var(--space-md))); max-height: calc(100svh - 2 * var(--space-md)); padding: 0; border: var(--rule-hair) solid var(--color-rule-strong); background: var(--color-paper-3); color: var(--color-ink-2); }
+.qb::backdrop { background: var(--color-ink-veil-strong); backdrop-filter: blur(4px); }
+.qb[open] { animation: e-rise var(--dur-long) var(--ease-out) both; }
+.qb__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); padding: var(--space-lg); }
+.qb__head { grid-column: 1 / -1; display: flex; align-items: start; justify-content: space-between; gap: var(--space-md); }
+.qb__head h2 { font-size: var(--text-2xl); }
+.qb__x { min-width: 44px; min-height: 44px; border: 0; background: none; color: var(--color-ink); font-size: 1.75rem; line-height: 1; cursor: pointer; }
+.qb__lead { grid-column: 1 / -1; color: var(--color-muted); font-size: var(--text-sm); }
+.qb__f { display: grid; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 500; color: var(--color-ink); }
+.qb__f--wide { grid-column: 1 / -1; }
+.qb__f small { font-weight: 400; color: var(--color-muted); }
+.qb__f input, .qb__f select { width: 100%; min-height: 48px; padding: 0 var(--space-sm); border: var(--rule-hair) solid var(--color-rule-strong); border-radius: 0; background: var(--color-paper); color: var(--color-ink); font: 400 var(--text-md) var(--font-body); }
+.qb__f input:user-invalid { border-color: var(--color-plum); }
+.qb__nights { margin-top: calc(-1 * var(--space-xs)); font-size: var(--text-sm); color: var(--color-teal-deep); }
+@media (prefers-reduced-motion: reduce) { .qb[open] { animation: none; } }
+
 /* ---------- motion: arrivals, then scrub ---------- */
 html.js [data-reveal] { opacity: 0; transform: translateY(24px); }
 html.js [data-reveal].is-in { opacity: 1; transform: none; transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); transition-delay: calc(var(--i, 0) * 60ms); }
@@ -452,6 +469,7 @@ html.gsap .door.is-in { transition-property: background-color, color, border-col
       </div>
       <div class="quick__actions">
         <a class="btn btn--solid" href="/book/" data-book data-room="">Book one night <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn" href={wa} target="_blank" rel="noopener" data-quick=""><svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg>Reserve on WhatsApp</a>
         <a class="btn" href={tel}><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg>Call</a>
       </div>
     </div>
@@ -546,7 +564,7 @@ html.gsap .door.is-in { transition-property: background-color, color, border-col
       {rooms.map((room) => {
         const img = roomImages[`../assets/home/rooms/${room.slug}.jpg`]?.default;
         return (
-          <a class="rrow" href="/book/" data-book data-room={room.slug}>
+          <a class="rrow" href="/book/" data-book data-room={room.slug} data-quick={room.slug}>
             <span class="rrow__pic">{img && <Image src={img} width={240} alt="" loading="lazy" />}</span>
             <span class="rrow__name"><h3>{room.name.en}</h3><span class="rrow__facts">{room.beds}, sleeps {room.maxGuests}</span></span>
             <span class="rrow__price">${room.pricePerNight} <small>a night</small></span>
@@ -649,6 +667,31 @@ html.gsap .door.is-in { transition-property: background-color, color, border-col
     </div>
   </section>
 </main>
+
+<dialog class="qb" data-qb aria-labelledby="qb-h" data-wa={s.whatsappNumber}>
+  <form class="qb__form" data-qb-form>
+    <div class="qb__head">
+      <h2 id="qb-h">Reserve on WhatsApp</h2>
+      <button class="qb__x" type="button" data-qb-close aria-label="Close">×</button>
+    </div>
+    <p class="qb__lead">Send the desk your dates. They reply with availability and the rate.</p>
+    <label class="qb__f qb__f--wide"><span>Room</span>
+      <select name="room" data-qb-room>
+        <option value="" data-max={Math.max(...rooms.map((r) => r.maxGuests))}>Any available</option>
+        {rooms.map((r) => <option value={r.slug} data-max={r.maxGuests} data-name={r.name.en}>{r.name.en}, sleeps {r.maxGuests}</option>)}
+      </select>
+    </label>
+    <label class="qb__f"><span>Check-in</span><input type="date" name="checkin" required></label>
+    <label class="qb__f"><span>Check-out</span><input type="date" name="checkout" required></label>
+    <p class="qb__nights qb__f--wide" data-qb-nights aria-live="polite"></p>
+    <label class="qb__f"><span>Adults</span><input type="number" name="adults" min="1" max="10" value="2" inputmode="numeric" required></label>
+    <label class="qb__f"><span>Children <small>(0 to 12)</small></span><input type="number" name="children" min="0" max="10" value="0" inputmode="numeric" required></label>
+    <label class="qb__f qb__f--wide"><span>Your name</span><input type="text" name="name" autocomplete="name" maxlength="80" required></label>
+    <label class="qb__f qb__f--wide"><span>Phone / WhatsApp</span><input type="tel" name="phone" autocomplete="tel" placeholder="+51 999 999 999" pattern="\+?[0-9 ()\-]{7,20}" required></label>
+    <label class="qb__f qb__f--wide"><span>Email <small>(optional)</small></span><input type="email" name="email" autocomplete="email" maxlength="120"></label>
+    <button class="btn btn--solid qb__f--wide" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-whatsapp"/></svg>Send on WhatsApp</button>
+  </form>
+</dialog>
 
 <footer class="foot">
   <div class="container foot__in">

@@ -49,3 +49,4 @@ Las specs son la **fuente de verdad de comportamientos**: qué debe hacer cada f
 | `auth.spec.md` | Autenticación (JWT propio + OAuth social) y Panel admin | en desarrollo |
 | `payments.spec.md` | MercadoPago, webhooks, outbox, conciliación y crons | en desarrollo |
 | `seo-location.spec.md` | Páginas de alojamiento y ubicación en San Pedro | en desarrollo |
+| `linktree-quick-booking.spec.md` | Reserva rápida por WhatsApp en /linktree | en desarrollo |

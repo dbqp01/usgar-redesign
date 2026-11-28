@@ -3,6 +3,7 @@
 // Plain JS on purpose: it is the approved prototype's script, DOM-only.
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { buildBookingMessage, nightsBetween, whatsappUrl } from './whatsappBooking';
 
   (function () {
     function iso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -263,6 +264,48 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
         c.setAttribute('aria-hidden', 'true');
         c.tabIndex = -1;
         track.appendChild(c);
+      });
+    }
+    // quick booking: [data-quick] links open the dialog; the form becomes a WhatsApp message
+    var qb = document.querySelector('[data-qb]');
+    var form = document.querySelector('[data-qb-form]');
+    if (qb && form && typeof qb.showModal === 'function') {
+      var f = form.elements;
+      var nightsOut = form.querySelector('[data-qb-nights]');
+      f.checkin.min = iso(today);
+      function check() {
+        if (f.checkin.value) f.checkout.min = f.checkin.value;
+        var n = nightsBetween(f.checkin.value, f.checkout.value);
+        f.checkout.setCustomValidity(n > 0 ? '' : 'Check-out must be after check-in.');
+        nightsOut.textContent = n > 0 ? n + (n === 1 ? ' night' : ' nights') : '';
+        var max = Number(f.room.selectedOptions[0].dataset.max);
+        var guests = Number(f.adults.value) + Number(f.children.value);
+        f.children.setCustomValidity(guests > max ? 'This room sleeps ' + max + '.' : '');
+      }
+      form.addEventListener('input', check);
+      document.querySelectorAll('[data-quick]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          e.preventDefault();
+          f.room.value = a.dataset.quick;
+          if (!f.checkin.value || f.checkin.value < iso(today)) { f.checkin.value = iso(today); f.checkout.value = iso(tomorrow); }
+          check();
+          qb.showModal();
+        });
+      });
+      qb.querySelector('[data-qb-close]').addEventListener('click', function () { qb.close(); });
+      qb.addEventListener('click', function (e) { if (e.target === qb) qb.close(); });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        check();
+        if (!form.reportValidity()) return;
+        var text = buildBookingMessage({
+          room: f.room.value ? f.room.selectedOptions[0].dataset.name : '',
+          checkin: f.checkin.value, checkout: f.checkout.value,
+          adults: Number(f.adults.value), children: Number(f.children.value),
+          name: f.name.value, phone: f.phone.value, email: f.email.value,
+        });
+        window.open(whatsappUrl(qb.dataset.wa, text), '_blank', 'noopener');
+        qb.close();
       });
     }
   })();
