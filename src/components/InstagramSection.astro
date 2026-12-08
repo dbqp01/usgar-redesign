@@ -8,12 +8,12 @@ import SectionHeader from './ui/SectionHeader.astro';
 import { siteSettings } from '../data/settings';
 import { useTranslations, type Locale } from '../i18n/utils';
 
-import patioImg from '../assets/home/instagram/patio.jpg';
-import recepcionImg from '../assets/home/instagram/reception.jpg';
-import matrimonialImg from '../assets/home/instagram/room.jpg';
-import cuscoImg from '../assets/home/instagram/cusco.jpg';
-import fachadaImg from '../assets/home/instagram/facade.jpg';
-import desayunoImg from '../assets/home/instagram/breakfast.jpg';
+import latest1 from '../assets/home/instagram/latest-01.jpg';
+import latest2 from '../assets/home/instagram/latest-02.jpg';
+import latest3 from '../assets/home/instagram/latest-03.jpg';
+import latest4 from '../assets/home/instagram/latest-04.jpg';
+import latest5 from '../assets/home/instagram/latest-05.jpg';
+import latest6 from '../assets/home/instagram/latest-06.jpg';
 
 interface Props {
   lang: Locale;
@@ -27,13 +27,14 @@ const instagramUrl =
   'https://www.instagram.com/';
 
 // Organic collage: varying spans create the dynamic grid rhythm
+// Order follows the account timeline: newest first.
 const tiles: { img: ImageMetadata; span: string; alt: string }[] = [
-  { img: patioImg, span: 'col-span-2 row-span-2', alt: t('instagram.altPatio') },
-  { img: fachadaImg, span: 'col-span-1 row-span-1', alt: t('instagram.altFacade') },
-  { img: desayunoImg, span: 'col-span-1 row-span-2', alt: t('instagram.altBreakfast') },
-  { img: matrimonialImg, span: 'col-span-1 row-span-1', alt: t('instagram.altRoom') },
-  { img: cuscoImg, span: 'col-span-1 row-span-1', alt: t('instagram.altCusco') },
-  { img: recepcionImg, span: 'col-span-2 row-span-1', alt: t('instagram.altReception') },
+  { img: latest1, span: 'col-span-2 row-span-2', alt: t('instagram.altLatest1') },
+  { img: latest2, span: 'col-span-1 row-span-1', alt: t('instagram.altLatest2') },
+  { img: latest3, span: 'col-span-1 row-span-2', alt: t('instagram.altLatest3') },
+  { img: latest4, span: 'col-span-1 row-span-1', alt: t('instagram.altLatest4') },
+  { img: latest5, span: 'col-span-1 row-span-1', alt: t('instagram.altLatest5') },
+  { img: latest6, span: 'col-span-2 row-span-1', alt: t('instagram.altLatest6') },
 ];
 ---
 

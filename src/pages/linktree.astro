@@ -8,7 +8,7 @@ import { siteSettings as s, getRoomInventory } from '../data/settings';
 import { rooms } from '../data/rooms';
 import logoUrl from '../assets/logos/Logo usgar.svg?url';
 import posterSrc from '../assets/home/hero/slide-1.jpg';
-import facade from '../assets/home/instagram/facade.jpg';
+import facade from '../assets/home/hero/slide-1.jpg';
 import corridor from '../assets/home/heritage/pasillo.jpg';
 import mural from '../assets/home/about/mural.jpg';
 
@@ -638,7 +638,7 @@ html.gsap .door.is-in { transition-property: background-color, color, border-col
     </div>
     <div class="track" data-track>
       {stripImages.map((p) => (
-        <a href={instagram?.url} target="_blank" rel="noopener" aria-label={`Instagram: ${p.name}`}><Image src={p.src} width={760} alt="" loading="lazy" /></a>
+        <a href={instagram?.url} target="_blank" rel="noopener" aria-label={`Instagram: ${igHandle}`}><Image src={p.src} width={760} alt="" loading="lazy" /></a>
       ))}
     </div>
   </section>

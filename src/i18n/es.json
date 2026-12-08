@@ -392,15 +392,15 @@
   "instagram": {
     "sectionLabel": "Instagram",
     "title": "Vive USGAR en Instagram",
-    "description": "Arte mural, mananas en el patio colonial y platos de Auka Restobar - sigue el día a día del hotel.",
+    "description": "Mañanas en el patio, calles del Cusco y las montañas que nos rodean - sigue el día a día del hotel.",
     "followCta": "Siguenos en Instagram",
     "handle": "@hotelesusgar",
-    "altPatio": "Patio inca colonial de USGAR Hotels",
-    "altFacade": "Fachada colonial de USGAR Hotels",
-    "altBreakfast": "Desayuno buffet andino en USGAR",
-    "altRoom": "Habitación con mural pintado a mano en USGAR",
-    "altCusco": "Vista de la ciudad de Cusco",
-    "altReception": "Recepción de USGAR Hotels"
+    "altLatest1": "Patio de USGAR con sillones bajo la sombrilla",
+    "altLatest2": "Cumbre andina cerca de Cusco",
+    "altLatest3": "Portada colonial tallada en Cusco",
+    "altLatest4": "Calle de Cusco con balcones coloniales",
+    "altLatest5": "Muros incas con alpacas en Cusco",
+    "altLatest6": "Montaña de colores al atardecer"
   },
   "wizard": {
     "step1Label": "Alojamiento",

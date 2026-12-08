@@ -266,6 +266,7 @@ import { buildBookingMessage, nightsBetween, whatsappUrl } from './whatsappBooki
         track.appendChild(c);
       });
     }
+
     // quick booking: [data-quick] links open the dialog; the form becomes a WhatsApp message
     var qb = document.querySelector('[data-qb]');
     var form = document.querySelector('[data-qb-form]');
