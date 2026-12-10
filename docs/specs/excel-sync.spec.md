@@ -128,9 +128,10 @@ El mismo cron, despues del apply, reescribe la pestana `WEB` desde
 habitacion con `reservation_id` (`WEB-{cart_id}`, sufijo `-1`, `-2` en
 multi-habitacion), `room_type`, `checkin`, `checkout`, `guest_name`, `guests`,
 `channel=web`, `status=confirmed`, `total_usd`, `paid=1`, `updated_at` (fecha
-de creacion) y `notes` vacio. Limpia `WEB!A2:L` y reescribe entero: idempotente
-y sin duplicados. Nunca toca `IMPORT` ni `Hoja1`. Si la pestana `WEB` no existe
-o la API falla, el cron lo reporta y la reserva web no se ve afectada
+de creacion) y `notes` vacio. Si la pestana `WEB` no existe la crea el mismo
+cron (`ensureSheet`). Limpia `WEB!A2:L` y reescribe entero: idempotente
+y sin duplicados. Nunca toca `IMPORT` ni `Hoja1`. Si la API falla, el cron lo
+reporta y la reserva web no se ve afectada
 (fail-soft, RF-08). Cubre las reservas web; las OTA viven solo en QloApps
 hasta que exista un espejo desde el PMS.
 
@@ -216,8 +217,8 @@ hasta que exista un espejo desde el PMS.
    compartir ESA copia con la cuenta de servicio como Editor. Al convertir, los
    permisos no se heredan: hay que volver a compartir.
 4. Crear la pestaña `IMPORT` (no tocar `Hoja1`) y cargar la cabecera de 12
-   columnas; crear también la pestaña `WEB` (el cron escribe su cabecera y las
-   filas). La `Hoja1` puede quedarse como está.
+   columnas. La pestaña `WEB` la crea el cron al primer apply. La `Hoja1` puede
+   quedarse como está.
 5. Configurar `GOOGLE_SHEET_ID`, `EXCEL_ROOM_CODES` (los 20 `room_num` reales)
    y correr el dry-run: `php scripts/excel-import-dryrun.php --google`.
 6. Encender `EXCEL_SYNC_ENABLED=1` y programar en Hostinger (cada 10 min):

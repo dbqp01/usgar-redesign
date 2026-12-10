@@ -85,6 +85,28 @@ final class GoogleSheetsAdapter implements SheetReaderPortInterface {
         ]);
     }
 
+    /** Crea la pestana si no existe (batchUpdate addSheet); idempotente. */
+    public function ensureSheet(string $title): void {
+        $metaUrl = self::API_BASE . rawurlencode($this->spreadsheetId) . '?fields=sheets.properties.title';
+        $json = $this->request('GET', $metaUrl, null, ['Authorization: Bearer ' . $this->token()]);
+        $data = json_decode($json, true);
+        $sheets = is_array($data) && is_array($data['sheets'] ?? null) ? $data['sheets'] : [];
+        foreach ($sheets as $sheet) {
+            $name = is_array($sheet) ? ($sheet['properties']['title'] ?? '') : '';
+            if ($name === $title) {
+                return;
+            }
+        }
+        $body = json_encode(
+            ['requests' => [['addSheet' => ['properties' => ['title' => $title]]]]],
+            JSON_THROW_ON_ERROR
+        );
+        $this->request('POST', self::API_BASE . rawurlencode($this->spreadsheetId) . ':batchUpdate', $body, [
+            'Authorization: Bearer ' . $this->token(),
+            'Content-Type: application/json',
+        ]);
+    }
+
     /** Limpia un rango (valores, sin formatos). Necesario antes de reescribir el espejo WEB. */
     public function clearValues(string $range): void {
         $url = self::API_BASE . rawurlencode($this->spreadsheetId)

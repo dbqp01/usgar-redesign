@@ -302,13 +302,17 @@ Fuente completa: `.env.example` (canónico). Lectura: `App\Core\Config::get()` c
 | `DEFAULT_HOTEL_ID` / `DEFAULT_GUEST_EMAIL` / `DEFAULT_REPLY_EMAIL` / `DEFAULT_GUEST_NAME` | Booking/PMS | Defaults de negocio |
 | `SMTP_HOST` / `SMTP_PORT` / `SMTP_SECURE` / `SMTP_USER` / `SMTP_PASS` / `SMTP_TIMEOUT` / `MAIL_FROM` / `MAIL_FROM_NAME` | PhpMailerAdapter (voucher) | SMTP del correo transaccional. `SMTP_HOST` vacío = email desactivado (fail-soft, sin reintentos del outbox) |
 | `OTA_DEFAULT_PHONE` / `OTA_DEFAULT_EMAIL` / `OTA_DEFAULT_NAME` / `OTA_DEFAULT_SURNAME` / `OTA_HOLD_TTL` / `QLOAPPS_DEFAULT_GUEST_NAME` | QloAppAdapter / Listener | Defaults de huéspedes OTA (algunos reservados para la sync del Channel Manager) |
+| `GOOGLE_SA_KEY_FILE` / `GOOGLE_SA_EMAIL` / `GOOGLE_SA_PRIVATE_KEY` | GoogleSheetsAdapter | Credenciales de la cuenta de servicio (JSON fuera del repo, o email + PEM en una línea) |
+| `GOOGLE_SHEET_ID` | GoogleSheetsAdapter | ID del Google Sheet nativo con la pestaña `IMPORT` |
+| `EXCEL_SYNC_ENABLED` | Sync de la hoja | `0`/`1`; apagada por defecto. El dry-run CLI funciona igual con `--google` |
+| `CURL_CA_BUNDLE` | GoogleSheetsAdapter | Opcional en Windows/dev: ruta a `cacert.pem` para cURL de PHP |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `MICROSOFT_*` / `FACEBOOK_*` | AuthService | Credenciales OAuth; Microsoft Graph además exige `MICROSOFT_TRUST_EMAIL=true` porque su adapter no expone email verificado estándar |
 
 ## Pruebas del contrato
 
 `GET /api/health` es un endpoint de liveness: conserva HTTP 200 y `success: true` aunque `database` sea `offline` o `error`; el campo `database` expone el estado observado sin convertir el probe en una comprobación de readiness.
 
-- `php tests/user-flow.php` — **flujo completo del usuario** (buen + mal usuario): health → rooms → booking → extend-hold → booking-status → payment-check → process-payment, + 20 casos adversariales (fechas pasadas/invertidas/0 noches, guests negativos/cero/overcapacity, slug inexistente, XSS, SQLi, webhook sin firma/firma falsa, sin auth, email inválido, rateType inventado, cart inexistente). Fechas dinámicas (nunca hardcodeadas). Arranca server propio en puerto libre o acepta `php tests/user-flow.php 8000` contra uno existente. Reemplaza funcionalmente a `pentest.php` y `api-harness.php` (ambos con fechas stale).
+- `php tests/user-flow.php` — **flujo completo del usuario** (buen + mal usuario): health → rooms → booking → extend-hold → booking-status → payment-check → process-payment, + 20 casos adversariales (fechas pasadas/invertidas/0 noches, guests negativos/cero/overcapacity, slug inexistente, XSS, SQLi, webhook sin firma/firma falsa, sin auth, email inválido, rateType inventado, cart inexistente). Fechas dinámicas (nunca hardcodeadas). Arranca server propio en puerto libre o acepta `php tests/user-flow.php 8000` contra uno existente. Sustituye a los harness legacy `pentest.php` y `api-harness.php`, ya eliminados.
 - `php scripts/run-exhaustive-tests.php` — suite exhaustiva (unit + integración + asserts del port del channel manager).
 - `npm run audit:security` / `npm run audit:seo` — auditorías.
 - `npx playwright test` — E2E de flujos de usuario.

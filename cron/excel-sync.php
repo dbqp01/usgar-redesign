@@ -182,6 +182,7 @@ if ($sheets !== null) {
             $bookings[$i]['room_data'] = is_array($roomLines) ? $roomLines : [];
         }
         $mirrorRows = SheetWebMirror::buildRows($bookings);
+        $sheets->ensureSheet('WEB');
         $sheets->clearValues('WEB!A2:L1000');
         $sheets->updateValues('WEB!A1', $mirrorRows);
         echo 'Espejo WEB: ' . (count($mirrorRows) - 1) . " reservas.\n";
