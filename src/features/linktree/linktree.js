@@ -5,6 +5,10 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { buildBookingMessage, nightsBetween, whatsappUrl } from './whatsappBooking';
 
+// Only hide the bars when this module actually runs: if the chunk fails, the
+// nav stays visible instead of hidden forever (progressive enhancement).
+document.documentElement.classList.add('js');
+
   (function () {
     // Cusco is UTC-5 all year: "tonight" is tonight there, not on the visitor's clock.
     var ahead = function (days) { return new Date(Date.now() + days * 86400000); };

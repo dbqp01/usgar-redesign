@@ -17,6 +17,12 @@ export async function initLocationMap(
   lng: number,
   pois: MapPOI[] = []
 ): Promise<() => void> {
+  // Parchment shimmer until the first tiles land; timeout so a failed load or
+  // a failed Leaflet import never leaves the section blank. Set before the
+  // await: a rejected import would otherwise skip the fallback.
+  const markReady = () => container.classList.add('is-map-ready');
+  const readyTimer = setTimeout(markReady, 8000);
+
   const L = await (leafletPromise ??= import('leaflet'));
 
   const map = L.map(container, {
@@ -42,11 +48,7 @@ export async function initLocationMap(
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
   }).addTo(map);
 
-  // Parchment shimmer until the first tiles land; timeout so a failed load
-  // never leaves the section blank.
-  const markReady = () => container.classList.add('is-map-ready');
   tiles.once('load', markReady);
-  const readyTimer = setTimeout(markReady, 8000);
 
   // OSM policy: attribution must stay visible.
   L.control.attribution({ position: 'bottomright', prefix: false }).addTo(map);
