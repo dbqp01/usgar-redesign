@@ -1,0 +1,222 @@
+# Spec: Sincronización con la hoja de planificación («Excel como BD»)
+
+**Estado:** en desarrollo (apply implementado y verificado contra producción; apagado por `EXCEL_SYNC_ENABLED=0`)
+**Código:** `app/Features/Panel/` (import/apply) y `scripts/excel-{import-dryrun,sync-apply}.php`
+**Docs relacionadas:** [`PMS.md`](../PMS.md) §D · [`ARCHITECTURE.md`](../ARCHITECTURE.md) · [`ROADMAP.md`](../ROADMAP.md)
+
+## Propósito
+
+El dueño opera el hotel en una hoja de Google (`Planing Usgar San Pedro 2025.xlsx`).
+Esta spec define cómo esa hoja se sincroniza con MySQL/QloApps **sin** convertirla
+en una segunda fuente de verdad y sin riesgo de sobreventa.
+
+## Contexto verificado (2026-12-09, sobre una copia de prueba)
+
+- La hoja tiene **una sola pestaña** (`Hoja1`): una pared de ocupación con
+  **21 filas de habitación** (101–107, 201–207, 301–303, KILLA, CHASKA, INTY, Dto 211)
+  y **679 columnas de fecha** (2025-01-01 → 2026-11-10).
+- Las 2.282 celdas con texto son **notas libres**, no registros: mezclan huésped,
+  agencia, número de personas, precio, medio de pago, `PAID`, `(R)`, `CHECK IN`,
+  `LIMPIEZA`, `ARREGLAR CERRADURA`, `OCUPADA`, `NO SHOW`, `SOBRE VENTA`.
+  Hay más de 40 colores de relleno sin semántica uniforme.
+- **Conclusión:** la pared de ocupación no es importable con fiabilidad. Se lee,
+  nunca se aplica automáticamente.
+
+## Fuente de verdad
+
+- **Inventario y reservas transaccionales:** MySQL + QloApps. Única autoridad.
+- **Excel:** superficie de planificación del dueño. Se importa **solo** desde una
+  pestaña con contrato estricto (`IMPORT`, una fila = una reserva) y se le
+  devuelve un espejo de lo reservado por la web (`WEB`).
+- Toda reserva manual que consuma inventario **debe** terminar en QloApps
+  (vía `PmsPortInterface`), o el Channel Manager no la verá y las OTAs pueden
+  sobrevender. Este es el punto crítico de la integración.
+
+## Requisitos funcionales (EARS)
+
+- **RF-01** La pestaña `IMPORT` DEBE tener exactamente estas columnas:
+  `reservation_id`, `room_code`, `checkin`, `checkout`, `guest_name`, `guests`,
+  `channel`, `status`, `total_usd`, `paid`, `updated_at`, `notes`.
+- **RF-02** CUANDO una fila tenga `room_code` desconocido, fechas inválidas,
+  `checkout <= checkin`, estancia > 60 noches, `reservation_id` repetido o
+  enums fuera de rango, EL SISTEMA DEBE rechazarla con número de línea y motivo,
+  sin aplicar ninguna fila del lote.
+- **RF-03** CUANDO dos reservas activas (`confirmed`/`pending`) de la misma
+  habitación se solapen en `[checkin, checkout)`, EL SISTEMA DEBE marcar el
+  conflicto y bloquear ambas hasta que el dueño lo resuelva en la hoja.
+- **RF-04** EL SISTEMA DEBE aplicar cada reserva por `reservation_id` de forma
+  idempotente y solo si `updated_at` es más reciente que el guardado.
+- **RF-05** CUANDO una reserva exista en BD y no en la hoja, EL SISTEMA DEBE
+  avisar y **no borrarla** (las cancelaciones se expresan con `status=cancelled`).
+- **RF-06** EL SISTEMA DEBE producir primero un reporte dry-run
+  (crear/actualizar/cancelar/rechazar) y no aplicar nada sin una ejecución
+  explícita.
+- **RF-07** CUANDO se aplique una reserva confirmada, EL SISTEMA DEBE consumir
+  inventario en QloApps: `paid=1` crea una orden pagada; `paid=0` deja un hold
+  a la espera de pago; ambos bloquean la habitacion fisica. Si QloApps falla,
+  DEBE dejar la fila en estado reintentable y reportarlo.
+- **RF-12** CUANDO una reserva ya tenga orden en QloApps, EL SISTEMA NO DEBE
+  editarla ni cancelarla: DEBE marcarla `manual` para que el dueno actue en el
+  back-office (no se tocan tablas `qlo_*` de ordenes).
+- **RF-13** CUANDO se cancele un hold sin orden, EL SISTEMA DEBE marcarlo y
+  dejar que el cron existente libere la reserva del webservice.
+- **RF-08** CUANDO se cree una reserva web/OTA, EL SISTEMA DEBE agregarla a la
+  pestaña `WEB`; un fallo de la hoja NUNCA debe bloquear la reserva.
+- **RF-09** EL SISTEMA NUNCA DEBE escribir en `Hoja1` ni en ninguna pestaña que
+  no sea `WEB`.
+- **RF-10** La sincronización DEBE estar apagada por defecto
+  (`EXCEL_SYNC_ENABLED=0`) y poder detenerse sin desplegar código.
+- **RF-11** SIEMPRE las credenciales de Google DEBEN vivir en variables de
+  entorno; ninguna clave, ID de hoja ni dato de huésped va al repositorio.
+
+## Requisitos no funcionales
+
+- **Seguridad:** cuenta de servicio con scope `spreadsheets`; la hoja se comparte
+  con esa cuenta (Editor para poder escribir `WEB`). La clave privada se guarda
+  en variables de entorno de Hostinger, nunca en `dist/`.
+- **Resiliencia:** la importación es un job CLI/cron, no un endpoint público.
+- **Trazabilidad:** cada aplicación registra lote, filas aplicadas, rechazadas y
+  errores de QloApps.
+
+## Contratos
+
+| Columna | Tipo | Regla |
+|---|---|---|
+| `reservation_id` | texto | `[A-Za-z0-9_-]{3,40}`, único |
+| `room_code` | texto | código físico: `101`…`107`, `201`…`207`, `301`…`303`, `KILLA`, `CHASKA`, `INTY`, `211` |
+| `checkin` / `checkout` | fecha | `YYYY-MM-DD`, `checkout > checkin`, ≤ 60 noches |
+| `guest_name` | texto | no vacío |
+| `guests` | entero | 1–10 |
+| `channel` | enum | `web`, `booking`, `expedia`, `direct`, `walkin`, `other` |
+| `status` | enum | `confirmed`, `pending`, `cancelled` |
+| `total_usd` | decimal | ≥ 0, opcional |
+| `paid` | 0/1 | — |
+| `updated_at` | fecha-hora | `YYYY-MM-DD HH:MM:SS`, last-write-wins |
+| `notes` | texto | libre |
+
+Variables de entorno: `GOOGLE_SA_KEY_FILE` (JSON local) o
+`GOOGLE_SA_EMAIL` + `GOOGLE_SA_PRIVATE_KEY` (PEM en una linea), `GOOGLE_SHEET_ID`,
+`EXCEL_SYNC_ENABLED`, `CURL_CA_BUNDLE` (solo dev/Windows).
+
+## Apply (v1)
+
+`php scripts/excel-sync-apply.php --google --apply --rooms=...` (exige
+`EXCEL_SYNC_ENABLED=1`). Ledger propio `sheet_reservations` (se autocrea) con
+`reservation_id` como clave idempotente y los ids `qlo_cart_id` / `qlo_order_id`.
+
+- Crea el cart en QloApps, registra el hold local que `confirmOrder` exige y,
+  si `paid=1`, crea la orden pagada con modulo `excel`.
+- Precio: `total_usd × getExchangeRatePEN()` (la tasa del PMS); la orden vive
+  en PEN como las del sitio.
+- La habitacion fisica se resuelve por `qlo_htl_room_information.room_num`; si
+  no existe, la fila se bloquea (no se adivina).
+- El guest de QloApps usa un alias deterministico
+  `reservas+<reservation_id>@<dominio-de-DEFAULT_REPLY_EMAIL>`.
+- Si la orden ya existe, editar fechas/habitacion o cancelar es `manual`.
+- `notes` y el desglose de precio por noche no se envian a QloApps; `total_usd`
+  es el total de la estadia.
+- Limite: el apply no cruza la disponibilidad fisica contra reservas web/OTA ya
+  existentes en QloApps. Hasta que exista el espejo `WEB` (RF-08), la hoja debe
+  reflejar esas reservas o el dueno debe revisar el calendario antes de aplicar.
+
+## Verificación
+
+- Implementado `app/Features/Panel/Domain/ReservationSheetImport.php` (validación
+  y diff puros, sin BD) + CLI `scripts/excel-import-dryrun.php`.
+- `tests/Unit/Features/Panel/ReservationSheetImportTest.php`: 11 tests / 29
+  aserciones OK (fila válida, habitación desconocida, fechas invertidas, ID
+  repetido, solape bloquea ambas, `updated_at` nuevo/viejo, cancelación,
+  cancelada sin registro previo, fila ausente no se borra, `paid=0`).
+- PHPStan nivel 7 sobre la clase: sin errores.
+- CLI sobre un libro con 8 filas: 3 aceptadas, 4 errores (habitación inexistente,
+  fechas invertidas, ID repetido, solape) y acciones create solo para las válidas.
+- Comandos:
+  `php scripts/excel-import-dryrun.php hoja.xlsx --rooms=101,...,211`
+  (exit 0 sin errores, 2 con errores) · PHPUnit focalizado · PHPStan.
+- Apply: `SheetReservationApplier` + `SheetReservationRepository` +
+  `SheetReservationApplierTest` (10 tests con PMS y ledger falsos): alta pagada
+  crea hold+orden, `paid=0` queda en hold, habitacion desconocida bloquea sin
+  PMS, reserva aplicada no se edita, cancelar hold lo libera, cancelar orden es
+  manual, pago posterior confirma el hold, cambio de fechas es manual, fallback
+  local del PMS bloquea, flag apagado lanza. Total focalizado: 29 tests.
+- **No ejecutado contra MySQL ni QloApps reales**: el apply se probo solo con
+  fakes. La primera corrida real requiere un entorno/destino de pruebas
+  autorizado y revisar el reporte antes de encenderlo en produccion.
+- 2026-12-09: se valido en la hoja REAL la fila `TEST-SYNC-1` (create, 0
+  errores) y se retiro de `IMPORT`; la hoja quedo en 0 filas.
+- **Staging local 2026-12-09** (MariaDB 11 en Docker + webservice QloApps
+  simulado, sin tocar produccion): `TEST-PAID` creo la orden pagada con
+  `total_paid=350 PEN` (100 USD × 3.5), `current_state=2`, `module=excel`,
+  habitacion fisica 11 y su pago; `TEST-HOLD` quedo en hold. Segunda corrida:
+  0 acciones. Cancelar el hold lo libero (provisional `failed`); cancelar la
+  orden pagada quedo `manual` sin tocar `qlo_*`; pagar el hold despues creo la
+  orden 2 reutilizando el cart 778 (280 PEN); mover las fechas de una orden
+  aplicada quedo `manual` y no altero la orden. Repetir cada corrida: 0 acciones.
+- El staging valida SQL, ledger, idempotencia y flujo PMS, pero **no** una
+  instancia QloApps real.
+- **Producción 2026-12-09** (autorizado: «Probar ahora»; MySQL externo abierto
+  temporalmente y retirado al terminar): `TEST-PROD-1` (room 101, `2027-01-10→12`,
+  `paid=0`, 50 USD) creó el hold real en QloApps — orden/cart 1, habitación
+  física 102 (el webservice asigna la primera libre del tipo), `provisional_bookings`
+  pending y ledger `held` con `qlo_cart_id=1`; el sitio pasó a 11/12 Dobles y el
+  calendario reflejó el bloqueo. Cancelar la fila en la hoja → apply
+  `cancelled` → `cron/cleanup.php` liberó la reserva (`is_cancelled/refunded=1`)
+  y el sitio volvió a 12/12. Re-ejecutar el apply: 0 acciones (idempotente).
+  Filas de prueba borradas del ledger y de `provisional_bookings`; la orden 1
+  quedó «Cancelado» en QloApps (referencia `LLMRGUZLW`).
+- Hallazgos de esa corrida (corregidos/configurados): las 20 habitaciones
+  estaban `id_status=2` (Inactive) y los 4 productos `show_at_front=0`, lo que
+  impedía crear cualquier reserva (no solo las de Excel); el lookup de
+  `PS_OS_CANCELED` fallaba con filas globales NULL (la orden del hold quedaba
+  «awaiting payment»); y `/api/rooms/calendar` contaba doble un hold activo
+  (`booking_detail` + `provisional_bookings`) — los dos últimos corregidos en
+  el repo, pendientes de deploy.
+- Verificación local: 49 tests focalizados (adapter SQL, manual blocks, disable
+  dates, import, applier) · PHPStan nivel 7 sobre el adapter: sin errores.
+- Extremo a extremo verificado el 2026-12-09 sobre la copia nativa
+  `USGAR TEST IA - Planing (copia)`: cuenta de servicio con Editor, escritura de
+  6 filas en `IMPORT` y lectura del mismo rango por `--google` (4 aceptadas,
+  2 rechazadas, 1 aviso).
+- **Hoja real convertida el 2026-12-09**: existe un Google Sheet nativo
+  `Planing Usgar San Pedro 2025` (sin el badge `.xlsx`) con `Hoja1` intacta y la
+  pestaña `IMPORT` (solo cabecera). La cuenta de servicio, el dueño original y
+  los 3 editores tienen Editor; el `.xlsx` original queda como respaldo. El
+  dry-run contra la hoja real devuelve 0 filas y exit 0.
+- Riesgo operativo: al convertir se crea un archivo NUEVO (propiedad de quien
+  convierte) y **no hereda sharing**; el equipo debe usar el enlace nuevo y no
+  seguir editando el `.xlsx`. Transferir la propiedad al dueño es un paso
+  manual pendiente (Share → Editor → Transferir propiedad).
+
+## Puesta en marcha (runbook)
+
+1. En Google Cloud: crear proyecto (o usar uno existente), habilitar
+   **Google Sheets API** y crear una **cuenta de servicio** sin roles de
+   proyecto (el acceso se da en la hoja, no en IAM).
+2. Crear una clave JSON para la cuenta y guardarla **fuera del repositorio**.
+   En local: `GOOGLE_SA_KEY_FILE=C:/ruta/segura/sa.json`. En Hostinger:
+   `GOOGLE_SA_EMAIL` + `GOOGLE_SA_PRIVATE_KEY` (PEM en una línea, base64 o con
+   `\n` escapados).
+3. La hoja debe ser un **Google Sheet nativo**: la API rechaza documentos
+   Office (`.xlsx`). Usar Archivo → Guardar como Hojas de cálculo de Google y
+   compartir ESA copia con la cuenta de servicio como Editor. Al convertir, los
+   permisos no se heredan: hay que volver a compartir.
+4. Crear la pestaña `IMPORT` (no tocar `Hoja1`) y cargar la cabecera de 12
+   columnas. La `Hoja1` puede quedarse como está.
+5. Configurar `GOOGLE_SHEET_ID` y correr el dry-run:
+   `php scripts/excel-import-dryrun.php --google --rooms=...`.
+6. Windows/dev sin CA del sistema: `CURL_CA_BUNDLE=/ruta/cacert.pem`
+   (nunca desactivar la verificación TLS).
+
+La cuenta de servicio creada para las pruebas vive en un proyecto de Gemini del
+dueño; para producción se recomienda un proyecto propio y rotar la clave.
+
+## Desviaciones conocidas / TODO
+
+- Cuenta de servicio creada y con acceso de Editor a la hoja real; falta
+  configurar `GOOGLE_SA_*`/`GOOGLE_SHEET_ID` en Hostinger y transferir la
+  propiedad del archivo nativo al dueño.
+- El mapeo `room_code` → habitación física se resuelve por
+  `qlo_htl_room_information.room_num` (no hace falta `RoomTypeRegistry`); el
+  tipo de habitación sale de `id_product`. `211` se bloquea por no existir.
+- Mientras una reserva manual no se aplique a QloApps, no bloquea OTAs.
+- La pestaña `Hoja1` queda como está: el sistema no la parsea ni la modifica.
