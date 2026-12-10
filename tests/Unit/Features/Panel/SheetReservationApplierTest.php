@@ -248,6 +248,10 @@ final class FakePms implements PmsPortInterface {
         return [];
     }
 
+    public function listActiveBookings(string $fromDate): array {
+        return [];
+    }
+
     public function getExchangeRatePEN(): float {
         return $this->rate;
     }

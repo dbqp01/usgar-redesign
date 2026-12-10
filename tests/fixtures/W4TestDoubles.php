@@ -93,6 +93,10 @@ final class W4PmsPortDouble implements PmsPortInterface {
         return [];
     }
 
+    public function listActiveBookings(string $fromDate): array {
+        return [];
+    }
+
     public function createCart(int $idHotel, int $idProduct, string $checkIn, string $checkOut, int $guests = 1, float $totalPrice = 0, string $guestName = '', string $guestEmail = '', string $guestPhone = ''): string {
         return 'W4CART';
     }

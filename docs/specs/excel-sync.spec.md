@@ -68,6 +68,9 @@ en una segunda fuente de verdad y sin riesgo de sobreventa.
   (`EXCEL_SYNC_ENABLED=0`) y poder detenerse sin desplegar código.
 - **RF-11** SIEMPRE las credenciales de Google DEBEN vivir en variables de
   entorno; ninguna clave, ID de hoja ni dato de huésped va al repositorio.
+- **RF-14** CUANDO exista una reserva pagada en QloApps no creada por el sitio
+  ni por el apply, EL SISTEMA DEBE incluirla en `WEB` con su canal, sin
+  duplicar las reservas del sitio.
 
 ## Requisitos no funcionales
 
@@ -121,19 +124,37 @@ autocrea) con `reservation_id` como clave idempotente y los ids `qlo_cart_id` /
   debe reflejar lo que el dueno conozca y el calendario se revisa antes de
   aplicar.
 
-## Espejo WEB (v1)
+## Espejo WEB (v1.1)
 
-El mismo cron, despues del apply, reescribe la pestana `WEB` desde
-`provisional_bookings` (status `paid` y estancia no terminada): una fila por
-habitacion con `reservation_id` (`WEB-{cart_id}`, sufijo `-1`, `-2` en
-multi-habitacion), `room_type`, `checkin`, `checkout`, `guest_name`, `guests`,
-`channel=web`, `status=confirmed`, `total_usd`, `paid=1`, `updated_at` (fecha
-de creacion) y `notes` vacio. Si la pestana `WEB` no existe la crea el mismo
-cron (`ensureSheet`). Limpia `WEB!A2:L` y reescribe entero: idempotente
-y sin duplicados. Nunca toca `IMPORT` ni `Hoja1`. Si la API falla, el cron lo
-reporta y la reserva web no se ve afectada
-(fail-soft, RF-08). Cubre las reservas web; las OTA viven solo en QloApps
-hasta que exista un espejo desde el PMS.
+El mismo cron, despues del apply, reescribe la pestana `WEB` con **dos
+fuentes**, una fila por habitacion:
+
+1. **Reservas del sitio**: `provisional_bookings` (status `paid` y estancia no
+   terminada) con `reservation_id` (`WEB-{cart_id}`, sufijo `-1`, `-2` en
+   multi-habitacion), `room_type`, `channel=web`, `status=confirmed`,
+   `total_usd`, `paid=1` y `updated_at` (fecha de creacion); `notes` vacio.
+2. **Reservas que viven solo en QloApps**: ordenes en un estado pagado
+   (`qlo_order_state.paid=1`) con `booking_detail` activo y salida >= hoy, una
+   fila por linea de reserva. `reservation_id=PMS-{id_order}-{id_detail}`,
+   `room_type` = nombre del producto, `channel` segun `qlo_orders.module` y
+   `payment` (`booking`, `expedia`, `direct` para altas manuales del
+   back-office, `other` para el resto), `status=confirmed`, `paid=1`,
+   `total_usd = total_paid_amount / conversion_rate` y `notes` = habitacion
+   fisica + referencia + canal crudo cuando no se reconoce. Se excluyen las
+   ordenes creadas por el sitio (`source USGAR-*`, modulos
+   `mercadopago`/`excel`): ya llegan por la fuente 1, y las aplicadas desde la
+   hoja ya estan en `IMPORT`.
+
+Si la pestana `WEB` no existe la crea el mismo cron (`ensureSheet`). Limpia
+`WEB!A2:L` y reescribe entero: idempotente y sin duplicados. Nunca toca
+`IMPORT` ni `Hoja1`. Si la API de Google o el PMS fallan, el cron lo reporta y
+no reescribe la hoja (no publica un espejo incompleto); la reserva web nunca se
+ve afectada (fail-soft, RF-08).
+
+Limites: una reserva OTA «pago en hotel» que QloApps registre como pendiente no
+aparece hasta que su orden pase a pagada; el total se aproxima con la moneda y
+la tasa que grabo la orden. Las reservas OTA reales existiran recien cuando el
+Channel Manager este activo (`docs/PMS.md` §D).
 
 ## Verificación
 
@@ -202,6 +223,13 @@ hasta que exista un espejo desde el PMS.
   Primera ejecución real (17:51): `Filas: 0`, `Errores: 0`, `Aplicadas: 0`,
   `Espejo WEB: 0 reservas`; la pestaña `WEB` quedó creada con la cabecera de 12
   columnas. `/api/health` (`healthy`, BD online) y `/api/rooms` sin cambios.
+- **Espejo PMS (2026-12-10, en el repo)**: `QloAppAdapter::listActiveBookings`
+  (órdenes en estado pagado, una fila por `qlo_htl_booking_detail`, excluye
+  `source USGAR-*`) + `SheetPmsMirror` (canal, habitación física y total
+  convertido a USD). Tests `SheetPmsMirrorTest` (5 casos).
+  **No verificado contra QloApps real**: no hay reservas OTA ni altas manuales
+  que leer hasta activar el Channel Manager; la primera corrida real debe
+  revisarse antes de confiar en la pestaña.
 - **Hoja real convertida el 2026-12-09**: existe un Google Sheet nativo
   `Planing Usgar San Pedro 2025` (sin el badge `.xlsx`) con `Hoja1` intacta y la
   pestaña `IMPORT` (solo cabecera). La cuenta de servicio, el dueño original y
@@ -247,6 +275,8 @@ dueño; para producción se recomienda un proyecto propio y rotar la clave.
   `qlo_htl_room_information.room_num` (no hace falta `RoomTypeRegistry`); el
   tipo de habitación sale de `id_product`. `211` se bloquea por no existir.
 - Mientras una reserva manual no se aplique a QloApps, no bloquea OTAs.
-- Espejo `WEB` desplegado y activo el 2026-12-10: el cron crea la pestaña si
-  falta (`ensureSheet`); un fallo del espejo no afecta al apply ni a la reserva.
+- Espejo `WEB` (reservas web) desplegado y activo el 2026-12-10: el cron crea
+  la pestaña si falta (`ensureSheet`); un fallo del espejo no afecta al apply ni
+  a la reserva. El espejo de reservas PMS/OTA está en el repo y viaja con el
+  próximo deploy.
 - La pestaña `Hoja1` queda como está: el sistema no la parsea ni la modifica.

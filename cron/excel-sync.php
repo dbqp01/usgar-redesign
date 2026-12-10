@@ -23,6 +23,7 @@ use App\Core\Config;
 use App\Core\Database;
 use App\Features\Booking\Domain\ProvisionalBookingRepository;
 use App\Features\Panel\Domain\ProvisionalManualHoldStore;
+use App\Features\Panel\Domain\SheetPmsMirror;
 use App\Features\Panel\Domain\SheetReservationApplier;
 use App\Features\Panel\Domain\SheetReservationRepository;
 use App\Features\Panel\Domain\SheetWebMirror;
@@ -122,9 +123,10 @@ foreach ($raw as $r) {
 
 try {
     $pdo = Database::getInstance()->getConnection();
+    $qlo = new QloAppAdapter($pdo);
     $applier = new SheetReservationApplier(
         new SheetReservationRepository($pdo),
-        new QloAppAdapter($pdo),
+        $qlo,
         new ProvisionalManualHoldStore(new ProvisionalBookingRepository($pdo)),
         $rooms,
         true,
@@ -160,9 +162,10 @@ echo str_repeat('-', 66) . "\n";
 echo 'Aplicadas: ' . count(array_filter($report['results'], static fn($r) => $r['result'] === 'applied')) . "\n";
 echo "Bloqueadas: {$blocked}\n";
 
-// Espejo WEB: reservas pagadas del sitio, una fila por habitacion. Se
-// reescribe entero (idempotente, sin duplicados). Un fallo de la hoja NUNCA
-// afecta al apply ni a la reserva (RF-08).
+// Espejo WEB: reservas pagadas del sitio + reservas que viven solo en el PMS
+// (OTAs y altas manuales), una fila por habitacion. Se reescribe entero
+// (idempotente, sin duplicados). Un fallo de la hoja o del PMS NUNCA afecta al
+// apply ni a la reserva (RF-08).
 $mirrorFailed = false;
 if ($sheets !== null) {
     try {
@@ -181,11 +184,17 @@ if ($sheets !== null) {
             $bookings[$i]['guest_data'] = is_array($guest) ? $guest : [];
             $bookings[$i]['room_data'] = is_array($roomLines) ? $roomLines : [];
         }
-        $mirrorRows = SheetWebMirror::buildRows($bookings);
+        $webRows = SheetWebMirror::buildRows($bookings);
+        // Reservas que viven solo en el PMS (OTAs y altas manuales): una fila
+        // por linea de reserva. Si el PMS falla, la excepcion cae en el catch
+        // y la hoja no se reescribe a medias.
+        $today = (string)$pdo->query('SELECT CURDATE()')->fetchColumn();
+        $pmsRows = SheetPmsMirror::buildRows($qlo->listActiveBookings($today));
+        $mirrorRows = array_merge($webRows, $pmsRows);
         $sheets->ensureSheet('WEB');
-        $sheets->clearValues('WEB!A2:L1000');
+        $sheets->clearValues('WEB!A2:L');
         $sheets->updateValues('WEB!A1', $mirrorRows);
-        echo 'Espejo WEB: ' . (count($mirrorRows) - 1) . " reservas.\n";
+        echo 'Espejo WEB: ' . (count($webRows) - 1) . ' web + ' . count($pmsRows) . " PMS.\n";
     } catch (Throwable $e) {
         $mirrorFailed = true;
         fwrite(STDERR, 'Espejo WEB fallo (no afecta a las reservas): ' . $e->getMessage() . "\n");

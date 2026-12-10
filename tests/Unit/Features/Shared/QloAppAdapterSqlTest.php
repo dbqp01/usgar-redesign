@@ -62,6 +62,34 @@ final class QloAppAdapterSqlTest extends TestCase {
         $this->assertStringContainsString('2026-09-03 10:30:00', $allParams);
     }
 
+    public function testListActiveBookingsExcludesSiteAndExcelOrders(): void {
+        $pdo = new FakePdoForSqlTest();
+        $pdo->fetchAllQueue = [[
+            'id_order' => '77', 'id_detail' => '9', 'reference' => 'REF77',
+            'module' => 'qlocmconnector', 'payment' => 'Booking.com',
+            'conversion_rate' => '3.5', 'created_at' => '2026-12-10 09:00:00',
+            'room_name' => 'Doble', 'room_num' => '102', 'checkin' => '2027-01-01',
+            'checkout' => '2027-01-03', 'guests' => '2', 'room_total_pen' => '700',
+            'guest_name' => 'Ana Perez',
+        ]];
+
+        $adapter = new QloAppAdapter($pdo);
+        $rows = $adapter->listActiveBookings('2026-12-10');
+
+        $sql = implode("\n", $pdo->preparedQueries);
+        // Solo estados pagados, y fuera lo que ya llega al espejo por otra via.
+        self::assertStringContainsString('qlo_order_state os', $sql);
+        self::assertStringContainsString('os.paid = 1', $sql);
+        self::assertStringContainsString("o.source NOT LIKE 'USGAR-%'", $sql);
+        self::assertStringContainsString("o.module NOT IN ('mercadopago', 'excel')", $sql);
+        self::assertStringContainsString('FROM provisional_bookings pb', $sql);
+        self::assertSame(['from_date' => '2026-12-10'], $pdo->executedParams[0]);
+
+        self::assertSame(77, $rows[0]['id_order']);
+        self::assertSame(2, $rows[0]['guests']);
+        self::assertSame(700.0, $rows[0]['room_total_pen']);
+    }
+
     public function testPanelChannelIsCarriedByExistingConfirmOrderArguments(): void {
         $pdo = new FakePdoForSqlTest();
         $pdo->fetchQueue = [[

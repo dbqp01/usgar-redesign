@@ -552,6 +552,72 @@ class QloAppAdapter implements PmsPortInterface {
         }
     }
 
+    /**
+     * Reservas activas con salida a partir de $fromDate, una fila por linea de
+     * reserva. Solo ordenes en un estado pagado (qlo_order_state.paid = 1):
+     * los holds del webservice y las cancelaciones quedan fuera. Excluye las
+     * ordenes que crea el sitio (source USGAR-* / modulos mercadopago y excel)
+     * porque ya llegan al espejo desde provisional_bookings.
+     */
+    public function listActiveBookings(string $fromDate): array {
+        if (!$this->pdo) {
+            throw new PmsUnavailableException('PMS database is offline.');
+        }
+        $langId = self::LANG_ID;
+        try {
+            $stmt = $this->pdo->prepare("
+                SELECT bd.id_order, bd.id AS id_detail, o.reference, o.module, o.payment,
+                       o.conversion_rate, o.date_add AS created_at,
+                       pl.name AS room_name, ri.room_num,
+                       DATE(bd.date_from) AS checkin, DATE(bd.date_to) AS checkout,
+                       COALESCE(bd.adults, 0) + COALESCE(bd.children, 0) AS guests,
+                       bd.total_paid_amount AS room_total_pen,
+                       TRIM(CONCAT(COALESCE(c.firstname, ''), ' ', COALESCE(c.lastname, ''))) AS guest_name
+                FROM qlo_htl_booking_detail bd
+                INNER JOIN qlo_orders o ON o.id_order = bd.id_order
+                INNER JOIN qlo_order_state os ON os.id_order_state = o.current_state AND os.paid = 1
+                LEFT JOIN qlo_customer c ON c.id_customer = o.id_customer
+                LEFT JOIN qlo_htl_room_information ri ON ri.id = bd.id_room
+                LEFT JOIN qlo_product_lang pl ON pl.id_product = bd.id_product AND pl.id_lang = {$langId}
+                WHERE bd.is_cancelled = 0 AND bd.is_refunded = 0
+                  AND bd.date_to >= :from_date
+                  AND o.valid = 1
+                  AND (o.source IS NULL OR o.source NOT LIKE 'USGAR-%')
+                  AND (o.module IS NULL OR o.module NOT IN ('mercadopago', 'excel'))
+                  AND NOT EXISTS (
+                      SELECT 1 FROM provisional_bookings pb
+                      WHERE (pb.cart_id = o.source OR CONCAT('USGAR-', pb.cart_id) = o.source)
+                        AND pb.status IN ('paid', 'pending')
+                  )
+                ORDER BY bd.date_from ASC, bd.id_order ASC
+                LIMIT 500
+            ");
+            $stmt->execute(['from_date' => $fromDate]);
+            /** @var list<array<string, mixed>> $raw */
+            $raw = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            Logger::error('QloAppAdapter: Error leyendo reservas del PMS: ' . $e->getMessage());
+            throw new PmsUnavailableException('PMS bookings query failed.', 0, $e);
+        }
+
+        return array_map(static fn(array $row): array => [
+            'id_order' => (int)$row['id_order'],
+            'id_detail' => (int)$row['id_detail'],
+            'reference' => (string)($row['reference'] ?? ''),
+            'module' => (string)($row['module'] ?? ''),
+            'payment' => (string)($row['payment'] ?? ''),
+            'room_name' => (string)($row['room_name'] ?? ''),
+            'room_num' => (string)($row['room_num'] ?? ''),
+            'checkin' => (string)($row['checkin'] ?? ''),
+            'checkout' => (string)($row['checkout'] ?? ''),
+            'guest_name' => (string)($row['guest_name'] ?? ''),
+            'guests' => (int)($row['guests'] ?? 0),
+            'room_total_pen' => (float)($row['room_total_pen'] ?? 0),
+            'conversion_rate' => (float)($row['conversion_rate'] ?? 0),
+            'created_at' => (string)($row['created_at'] ?? ''),
+        ], $raw);
+    }
+
     /** Bootstrap the additive ledger once per adapter instance, never per read. */
     private function ensureRoomLedgerTable(): void {
         if ($this->roomLedgerChecked || !$this->pdo) {

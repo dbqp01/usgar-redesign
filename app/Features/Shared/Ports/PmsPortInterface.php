@@ -14,6 +14,18 @@ interface PmsPortInterface {
     public function getAvailabilityCalendar(string $from, string $to, int $idHotel = 1): array;
 
     /**
+     * Reservas activas (no canceladas ni reembolsadas) con salida a partir de
+     * $fromDate, una fila por linea de reserva. Excluye las ordenes creadas
+     * por el sitio (source USGAR-*) y las aplicadas desde la hoja (module
+     * excel): esas ya llegan al espejo WEB desde sus propias fuentes. Sirve
+     * al espejo de reservas PMS/OTA, por eso es FAIL-LOUD: un PMS caido debe
+     * lanzar y no reescribir la hoja con un espejo incompleto.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function listActiveBookings(string $fromDate): array;
+
+    /**
      * Tasa de conversion USD -> PEN del propio PMS (qlo_currency), la unica
      * fuente coherente con el back-office: la tasa
      * fija de Config (3.80) diferia de la del CMS (3.388) y los montos PEN
