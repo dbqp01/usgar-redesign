@@ -28,23 +28,24 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.9",
-    "@astrojs/sitemap": "^3.7.3",
-    "@playform/compress": "^0.2.5",
-    "@tailwindcss/vite": "^4.3.3",
-    "astro": "~7.4.13",
-    "gsap": "^3.15.0",
+    "@astrojs/sitemap": "^3.7.7",
+    "@playform/compress": "^0.2.6",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "~7.5.0",
+    "gsap": "^3.15.1",
     "leaflet": "^1.9.4",
-    "lenis": "^1.3.26",
-    "tailwindcss": "^4.3.3"
+    "lenis": "^1.3.30",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
-    "@playwright/test": "^1.51.0",
-    "@types/leaflet": "^1.9.21",
-    "@types/node": "^24.19.2",
+    "@playwright/test": "^1.65.2",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^24.19.5",
     "typescript": "^6.0.3",
     "vitest": "^4.1.12"
   },
   "overrides": {
+    "@astrojs/language-server": "2.16.12",
     "deepmerge-ts": "8.0.2",
     "fast-uri": "3.1.9",
     "sharp": "0.35.5",

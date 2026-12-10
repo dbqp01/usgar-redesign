@@ -112,11 +112,11 @@ export default defineConfig({
         },
       },
     },
-    // Compress (HTML & JS minification)
+    // Compress (HTML minification; Vite ya minifica el JS)
     compress({
       CSS: false, // Tailwind 4 ya minifica vía Lightning CSS
       HTML: true,
-      JavaScript: true,
+      JavaScript: false,
       Image: false, // Ya optimizadas con sharp
       SVG: false,
     }),
