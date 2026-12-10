@@ -2,7 +2,7 @@
 
 Backlog **abierto**, priorizado. Solo viven aquí los ítems que siguen sin
 hecer: lo cerrado está en [`docs/STATE.md`](STATE.md) (estado actual) o en
-[`docs/archive/`](archive/) (bitácora). Actualizado: 2026-10-29.
+[`docs/archive/`](archive/) (bitácora). Actualizado: 2026-12-10.
 
 ## P1 — Pendientes del dueño (bloquean la operación real)
 
@@ -26,6 +26,17 @@ Quedan puntos que necesitan decisión o dato del dueño:
 | P1-L2 | Libro de Reclamaciones físico o virtual | La Ley 29571 (art. 150) lo exige al establecimiento; el sitio no lo enlaza ni consta uno físico |
 | P1-L3 | Plazo de conservación por tipo de dato y purga | No hay ningún `DELETE` en `app/`: contactos y cuentas se guardan indefinidamente; la newsletter solo pasa a `unsubscribed` como lista de supresión. La política describe el criterio, no un plazo cerrado |
 | P1-L4 | Representante en la UE (art. 27 GDPR) y mecanismo de transferencia documentado | La política dice que se usa "el mecanismo del proveedor", sin identificar SCC ni representante |
+
+## Pagos globales y reserva automática (2026-12-10)
+
+- [ ] **Elegir pasarela global antes de reemplazar MercadoPago.** Stripe no
+  abre cuentas a empresas constituidas en Perú (verificado 2026-12-10); las
+  rutas viables son una LLC en EE.UU. (Stripe Atlas) o un merchant of record
+  (Paddle, Polar y similares). Hasta decidirlo, MP sigue siendo la pasarela
+  (hoy con credenciales sandbox: P1-D3).
+- [ ] **Reemplazar el flujo de reserva por WhatsApp** (burbuja
+  `WhatsAppButton` y quick-booking de `/linktree`) por reserva automática con
+  pago con tarjeta.
 
 ## P2 — Deuda estructural
 
