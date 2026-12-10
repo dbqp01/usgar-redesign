@@ -1,6 +1,6 @@
 # STATE — Backend USGAR (estado actual)
 
-> **Última verificación: 2026-10-20 (flujo de pago) y 2026-12-09 (catálogo y hold real de prueba), contra producción.**
+> **Última verificación: 2026-10-20 (flujo de pago), 2026-12-09 (catálogo y hold real de prueba) y 2026-12-10 (deploy de los fixes del PMS), contra producción.**
 > Este archivo describe **lo que el sistema es hoy**, no lo que se hizo. La
 > bitácora de sesiones (2026-08 → 2026-10) está en
 > [`docs/archive/state-log-2026-08-10.md`](archive/state-log-2026-08-10.md).
@@ -64,7 +64,9 @@ heredado y hold liberado. Datos crudos y trazas:
 
 - **Deploy**: push a `main` → integración Node.js de Hostinger (pull +
   `npm install` + `npm run build`, salida `dist/`). Solo `main`; el build
-  publica en 3–4 min.
+  publica en 3–4 min. El build del commit `73c3a64` (2026-12-10) quedó
+  `completed` con CI `success`: incluye el dedupe de holds en
+  `/api/rooms/calendar` y el lookup `PS_OS_CANCELED` tolerante a NULL.
 - **Dependencias PHP**: en prod no hay Composer, así que `vendor/` viaja
   versionado — pero **solo con las dependencias de producción** (9,9 MB de los
   68 MB que eran antes; las 58 MB de phpstan/phpunit no se commitean). El
@@ -127,15 +129,6 @@ heredado y hold liberado. Datos crudos y trazas:
 
 ## Deuda técnica abierta
 
-- **Holds en el calendario (corregido en repo, sin desplegar)**: `GET
-  /api/rooms/calendar` contaba dos veces un hold activo (booking_detail del
-  webservice + `provisional_bookings`), mientras `GET /api/rooms` sí deduplica;
-  con holds de Excel (expiran en el checkout) el calendario subestimaba
-  disponibilidad durante meses. Se añadió el mismo `NOT EXISTS` de
-  `getAvailableRooms()` a `getAvailabilityCalendar()`. También se hizo
-  tolerante a NULL el lookup de `PS_OS_CANCELED` (instalación fresca guarda
-  `id_shop_group`/`id_shop` en NULL y la orden del hold quedaba «awaiting
-  payment»). Pendiente: commit + deploy y volver a verificar en producción.
 - **P2-7**: `Response::json()` hace `exit()` dentro de la clase → moverlo al
   front controller. Diferido: ~40 call sites asumen que la respuesta termina el
   script; tocarlo sin refactorizar las acciones es una regresión.
