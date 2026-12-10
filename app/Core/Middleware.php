@@ -121,11 +121,12 @@ class Middleware {
 
     /**
      * Middleware de Rate Limiting por IP.
-     * Los limites se leen de Config (RATE_LIMIT_MAX_REQUESTS / RATE_LIMIT_WINDOW_SECONDS).
+     * Sin argumentos los limites salen de Config (RATE_LIMIT_MAX_REQUESTS /
+     * RATE_LIMIT_WINDOW_SECONDS); los tests pasan limites explicitos.
      */
-    public static function rateLimit(): callable {
-        $maxRequests = (int)(Config::get('RATE_LIMIT_MAX_REQUESTS', '300') ?? '300');
-        $windowSeconds = (int)(Config::get('RATE_LIMIT_WINDOW_SECONDS', '600') ?? '600');
+    public static function rateLimit(?int $maxRequests = null, ?int $windowSeconds = null): callable {
+        $maxRequests ??= (int)(Config::get('RATE_LIMIT_MAX_REQUESTS', '300') ?? '300');
+        $windowSeconds ??= (int)(Config::get('RATE_LIMIT_WINDOW_SECONDS', '600') ?? '600');
         return static function (Request $request) use ($maxRequests, $windowSeconds): void {
             // CORS preflight must remain side-effect free; it does not represent
             // an application request and must not consume the global budget.
