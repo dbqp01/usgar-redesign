@@ -7,8 +7,8 @@
 // El render del resultado es responsabilidad de cada pagina (DOM distinto);
 // aqui solo vive la consulta.
 
-export const POLL_INTERVAL_MS = 15000;
-export const MAX_POLL_ATTEMPTS = 40;
+const POLL_INTERVAL_MS = 15000;
+const MAX_POLL_ATTEMPTS = 40;
 /** Techo del backoff (evita esperas de minutos ante 429/503 sostenidos). */
 const MAX_BACKOFF_MS = 60000;
 /** Techo de reloj del polling completo (preserva el contrato de ~10 min). */
@@ -65,7 +65,7 @@ export async function fetchBookingStatus(
   return payload.data || payload;
 }
 
-export function wait(ms: number, signal: AbortSignal): Promise<void> {
+function wait(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (signal.aborted) {
       reject(new Error('Aborted'));
@@ -89,7 +89,7 @@ export function wait(ms: number, signal: AbortSignal): Promise<void> {
  * no tiene sentido golpear la API desde una pestana en segundo plano.
  * Resuelve inmediatamente si ya es visible (o si no hay DOM, p.ej. SSR).
  */
-export function waitUntilVisible(signal: AbortSignal): Promise<void> {
+function waitUntilVisible(signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
     if (typeof document === 'undefined' || document.visibilityState !== 'hidden') {
       resolve();

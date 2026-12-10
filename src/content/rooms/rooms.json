@@ -63,12 +63,6 @@
           "fr": "TV par cable",
           "pt": "TV a cabo"
         },
-        "laundry": {
-          "es": "Servicio de lavanderia",
-          "en": "Laundry Service",
-          "fr": "Service de blanchisserie",
-          "pt": "Servico de lavanderia"
-        },
         "safe_box": {
           "es": "Caja de seguridad en habitacion",
           "en": "In-Room Safe Box",
@@ -154,12 +148,6 @@
           "fr": "TV par cable",
           "pt": "TV a cabo"
         },
-        "laundry": {
-          "es": "Servicio de lavanderia",
-          "en": "Laundry Service",
-          "fr": "Service de blanchisserie",
-          "pt": "Servico de lavanderia"
-        },
         "safe_box": {
           "es": "Caja de seguridad en habitacion",
           "en": "In-Room Safe Box",
@@ -244,12 +232,6 @@
           "en": "Cable TV",
           "fr": "TV par cable",
           "pt": "TV a cabo"
-        },
-        "laundry": {
-          "es": "Servicio de lavanderia",
-          "en": "Laundry Service",
-          "fr": "Service de blanchisserie",
-          "pt": "Servico de lavanderia"
         },
         "safe_box": {
           "es": "Caja de seguridad en habitacion",

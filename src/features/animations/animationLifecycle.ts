@@ -16,7 +16,7 @@ export function register(name: string, ctx: gsap.Context | gsap.MatchMedia): voi
   registry.set(name, { name, ctx });
 }
 
-export function cleanupAll(): void {
+function cleanupAll(): void {
   registry.forEach((entry) => {
     entry.ctx.revert();
   });

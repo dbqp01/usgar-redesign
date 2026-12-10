@@ -9,7 +9,6 @@ import ProfileDetailsCard from '../components/profile/ProfileDetailsCard.astro';
 import AccountProviderSection from '../components/profile/AccountProviderSection.astro';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 
-export const prerender = true;
 
 const lang = (Astro.currentLocale || "en") as Locale;
 const t = useTranslations(lang);

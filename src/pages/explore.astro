@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import SectionHeader from '../components/ui/SectionHeader.astro';
-import { attractions } from '../data/attractions';
+import { attractions, attractionCategoryIcons } from '../data/attractions';
 import { useTranslations, type Locale } from '../i18n/utils';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import fallbackImg from '../assets/hotel/hero-slide-cusco.jpg';
@@ -22,14 +22,6 @@ const categoryLabels: Record<string, { en: string; es: string; fr: string; pt: s
   nature: { en: 'Nature', es: 'Naturaleza', fr: 'Nature', pt: 'Natureza' },
   cultural: { en: 'Cultural', es: 'Cultural', fr: 'Culturel', pt: 'Cultural' },
   adventure: { en: 'Adventure', es: 'Aventura', fr: 'Aventure', pt: 'Aventura' }
-};
-
-const categoryIcons: Record<string, string> = {
-  all: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21" /><line x1="9" y1="3" x2="9" y2="18" /><line x1="15" y1="6" x2="15" y2="21" /></svg>`,
-  historical: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 7h18M3 3h18M5 7v14M19 7v14M9 11v6M15 11v6" /></svg>`,
-  nature: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z" /></svg>`,
-  cultural: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" /></svg>`,
-  adventure: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 17 6-6 4 4 8-8" /><path d="M14 7h6v6" /></svg>`
 };
 
 const exploreImages = import.meta.glob<{ default: ImageMetadata }>('../assets/explore/*.jpg', { eager: true });
@@ -90,7 +82,7 @@ const attractionsSchema = {
             class="flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-medium transition-[border-color,color,transform] duration-300 cursor-pointer whitespace-nowrap snap-center select-none bg-stone-50 dark:bg-stone-900/40 border-stone-200 dark:border-stone-800 text-text-secondary-light dark:text-text-secondary-dark hover:border-primary/50 dark:hover:border-primary/50 hover:text-primary dark:hover:text-secondary lg:hover:scale-[1.02]"
             data-category-filter={cat}
           >
-            <span class="flex items-center text-current" aria-hidden="true" set:html={categoryIcons[cat]}></span>
+            <span class="flex items-center text-current" aria-hidden="true" set:html={attractionCategoryIcons[cat]}></span>
             <span>{categoryLabels[cat][lang]}</span>
           </button>
         ))}
@@ -144,7 +136,7 @@ const attractionsSchema = {
             />
             <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
             <span class="absolute bottom-3 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-black/40 text-white backdrop-blur-sm">
-              <span class="flex items-center text-current" aria-hidden="true" set:html={categoryIcons[attraction.category]}></span>
+              <span class="flex items-center text-current" aria-hidden="true" set:html={attractionCategoryIcons[attraction.category]}></span>
               <span>{categoryLabels[attraction.category][lang]}</span>
             </span>
           </div>
@@ -202,7 +194,7 @@ const attractionsSchema = {
 </Layout>
 
 <script>
-  import { initExploreCards } from '../features/animations/modules/exploreCards';
+  import { initRevealGroup } from '../features/animations/modules/globalReveals';
   import { debounce } from '../utils/debounce';
 
   let abortController = new AbortController();
@@ -301,7 +293,7 @@ const attractionsSchema = {
     const root = document.querySelector('[data-explore-cards]') as HTMLElement | null;
     if (root) {
       cleanup?.();
-      cleanup = initExploreCards(root);
+      cleanup = initRevealGroup(root, '[data-explore-card]', { y: 28, duration: 0.8, ease: 'power3.out' });
     }
   }
 

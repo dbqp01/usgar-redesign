@@ -111,7 +111,7 @@ function label(item: ServiceItem, locale: Locale): string {
 </section>
 
 <script>
-  import { initServicesScenes } from '../features/animations/modules/servicesScenes';
+  import { initRevealGroup } from '../features/animations/modules/globalReveals';
 
   let cleanup: (() => void) | null = null;
 
@@ -119,7 +119,7 @@ function label(item: ServiceItem, locale: Locale): string {
     const root = document.querySelector('[data-services-scenes]') as HTMLElement | null;
     if (!root) return;
     cleanup?.();
-    cleanup = initServicesScenes(root);
+    cleanup = initRevealGroup(root, '[data-service-scene]');
   }
 
   document.addEventListener('astro:page-load', init);

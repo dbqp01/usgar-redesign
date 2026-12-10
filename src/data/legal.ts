@@ -78,14 +78,14 @@ export const privacySections: Record<LegalLocale, LegalSection[]> = {
       body: [
         "Strictly necessary cookies: usgar_session keeps you signed in and authorises your account actions (HttpOnly, 30 days); usgar_csrf protects authenticated actions against cross-site request forgery: our JavaScript reads it and sends it in the X-CSRF-Token header (30 days); usgar_panel and usgar_panel_csrf are used only by hotel staff in the internal panel (12 hours); usgar_auth_provider and usgar_auth_redirect (5 minutes) plus PHPSESSID (until you close the browser) exist only while you sign in with a social account.",
         "The site also stores your theme preference, the acknowledgement of the cookie notice and, when your sign-in state changes, a signal without profile data under usgar_auth_event in local storage so that other tabs update. In session storage it keeps a preloader flag, a summary of your profile, a tab identifier and the access token of a booking in progress. Session storage is erased when you close the tab.",
-        "Third parties: when you contact us on WhatsApp, the message is processed by WhatsApp (Meta) under its privacy policy. The map loads tiles from CARTO and OpenStreetMap, which receive your IP address. If the hotel agrees an online payment with you, MercadoPago loads its payment form and may set its own cookies.",
+        "Third parties: when you contact us on WhatsApp, the message is processed by WhatsApp (Meta) under its privacy policy. The map loads tiles from OpenStreetMap, which receives your IP address. If the hotel agrees an online payment with you, MercadoPago loads its payment form and may set its own cookies.",
         "We do not use analytics, advertising or marketing cookies. Strictly necessary cookies do not require consent under the GDPR and the ePrivacy Directive; we show a notice that you can acknowledge.",
       ],
     },
     {
       title: "5. Who receives your data",
       body: [
-        "WhatsApp (Meta), when you write to us on that channel, under its own privacy policy. MercadoPago, if the hotel agrees an online payment with you. QloApps, the property management system where we record your reservation, at cms.usgarhoteles.com. Hostinger, which hosts the website and sends our email. Google, Microsoft or Facebook, only if you choose to sign in with them. CARTO and OpenStreetMap, which serve the map tiles. Public authorities, when the law requires it.",
+        "WhatsApp (Meta), when you write to us on that channel, under its own privacy policy. MercadoPago, if the hotel agrees an online payment with you. QloApps, the property management system where we record your reservation, at cms.usgarhoteles.com. Hostinger, which hosts the website and sends our email. Google, Microsoft or Facebook, only if you choose to sign in with them. OpenStreetMap, which serves the map tiles. Public authorities, when the law requires it.",
         `We do not sell your data. Some providers may process data outside Peru. For information about international transfers, write to ${siteSettings.email}.`,
       ],
     },
@@ -138,14 +138,14 @@ export const privacySections: Record<LegalLocale, LegalSection[]> = {
       body: [
         "Cookies estrictamente necesarias: usgar_session mantiene tu sesión iniciada y autoriza las acciones de tu cuenta (HttpOnly, 30 días); usgar_csrf protege las acciones autenticadas contra la falsificación de solicitudes: nuestro JavaScript lo lee y lo envía en el encabezado X-CSRF-Token (30 días); usgar_panel y usgar_panel_csrf los usa solo el personal del hotel en el panel interno (12 horas); usgar_auth_provider y usgar_auth_redirect (5 minutos) y PHPSESSID (hasta que cierras el navegador) existen solo mientras ingresas con una cuenta social.",
         "El sitio también guarda tu preferencia de tema, la confirmación del aviso de cookies y, cuando cambia tu estado de sesión, una señal sin datos de perfil bajo usgar_auth_event en almacenamiento local para actualizar las demás pestañas. En almacenamiento de sesión guarda una marca del preloader, un resumen de tu perfil, un identificador de pestaña y el token de acceso de una reserva en curso. El almacenamiento de sesión se borra al cerrar la pestaña.",
-        "Terceros: cuando nos escribes por WhatsApp, el mensaje lo trata WhatsApp (Meta) según su política de privacidad. El mapa carga teselas de CARTO y OpenStreetMap, que reciben tu dirección IP. Si el hotel acuerda contigo un pago en línea, MercadoPago carga su formulario de pago y puede establecer sus propias cookies.",
+        "Terceros: cuando nos escribes por WhatsApp, el mensaje lo trata WhatsApp (Meta) según su política de privacidad. El mapa carga teselas de OpenStreetMap, que recibe tu dirección IP. Si el hotel acuerda contigo un pago en línea, MercadoPago carga su formulario de pago y puede establecer sus propias cookies.",
         "No usamos cookies de analítica, publicidad ni marketing. Las cookies estrictamente necesarias no requieren consentimiento según el GDPR y la Directiva ePrivacy; mostramos un aviso que puedes confirmar.",
       ],
     },
     {
       title: "5. Quién recibe tus datos",
       body: [
-        "WhatsApp (Meta), cuando nos escribes por ese canal, según su propia política de privacidad. MercadoPago, si el hotel acuerda contigo un pago en línea. QloApps, el sistema de gestión hotelera donde registramos tu reserva, en cms.usgarhoteles.com. Hostinger, que aloja el sitio web y envía nuestro correo. Google, Microsoft o Facebook, solo si eliges ingresar con ellos. CARTO y OpenStreetMap, que sirven las teselas del mapa. Autoridades públicas, cuando la ley lo exige.",
+        "WhatsApp (Meta), cuando nos escribes por ese canal, según su propia política de privacidad. MercadoPago, si el hotel acuerda contigo un pago en línea. QloApps, el sistema de gestión hotelera donde registramos tu reserva, en cms.usgarhoteles.com. Hostinger, que aloja el sitio web y envía nuestro correo. Google, Microsoft o Facebook, solo si eliges ingresar con ellos. OpenStreetMap, que sirve las teselas del mapa. Autoridades públicas, cuando la ley lo exige.",
         `No vendemos tus datos. Algunos proveedores pueden tratarlos fuera del Perú. Para consultar sobre transferencias internacionales, escríbenos a ${siteSettings.email}.`,
       ],
     },
@@ -198,14 +198,14 @@ export const privacySections: Record<LegalLocale, LegalSection[]> = {
       body: [
         "Cookies strictement nécessaires : usgar_session maintient votre session et autorise les actions de votre compte (HttpOnly, 30 jours) ; usgar_csrf protège les actions authentifiées contre la falsification de requêtes : notre JavaScript le lit et l'envoie dans l'en-tête X-CSRF-Token (30 jours) ; usgar_panel et usgar_panel_csrf ne servent qu'au personnel de l'hôtel dans le panneau interne (12 heures) ; usgar_auth_provider et usgar_auth_redirect (5 minutes) ainsi que PHPSESSID (jusqu'à la fermeture du navigateur) n'existent que pendant une connexion via un compte social.",
         "Le site stocke aussi votre préférence de thème, l'accusé de réception de l'avis cookies et, lorsque l'état de connexion change, un signal sans données de profil sous usgar_auth_event dans le stockage local pour actualiser les autres onglets. Dans le stockage de session, il conserve un indicateur de préchargement, un résumé de votre profil, un identifiant d'onglet et le jeton d'accès d'une réservation en cours. Le stockage de session est effacé à la fermeture de l'onglet.",
-        "Tiers : lorsque vous nous contactez sur WhatsApp, le message est traité par WhatsApp (Meta) selon sa politique de confidentialité. La carte charge des tuiles depuis CARTO et OpenStreetMap, qui reçoivent votre adresse IP. Si l'hôtel convient avec vous d'un paiement en ligne, MercadoPago charge son formulaire et peut déposer ses propres cookies.",
+        "Tiers : lorsque vous nous contactez sur WhatsApp, le message est traité par WhatsApp (Meta) selon sa politique de confidentialité. La carte charge des tuiles depuis OpenStreetMap, qui reçoit votre adresse IP. Si l'hôtel convient avec vous d'un paiement en ligne, MercadoPago charge son formulaire et peut déposer ses propres cookies.",
         "Nous n'utilisons pas de cookies d'analyse, de publicité ou de marketing. Les cookies strictement nécessaires ne nécessitent pas de consentement au titre du RGPD et de la directive ePrivacy ; nous affichons un avis que vous pouvez confirmer.",
       ],
     },
     {
       title: "5. Qui reçoit vos données",
       body: [
-        "WhatsApp (Meta), lorsque vous nous écrivez sur ce canal, selon sa propre politique de confidentialité. MercadoPago, si l'hôtel convient avec vous d'un paiement en ligne. QloApps, le système de gestion hôtelière où nous enregistrons votre réservation, sur cms.usgarhoteles.com. Hostinger, qui héberge le site et envoie nos e-mails. Google, Microsoft ou Facebook, uniquement si vous choisissez de vous connecter avec eux. CARTO et OpenStreetMap, qui fournissent les tuiles de la carte. Les autorités publiques, lorsque la loi l'exige.",
+        "WhatsApp (Meta), lorsque vous nous écrivez sur ce canal, selon sa propre politique de confidentialité. MercadoPago, si l'hôtel convient avec vous d'un paiement en ligne. QloApps, le système de gestion hôtelière où nous enregistrons votre réservation, sur cms.usgarhoteles.com. Hostinger, qui héberge le site et envoie nos e-mails. Google, Microsoft ou Facebook, uniquement si vous choisissez de vous connecter avec eux. OpenStreetMap, qui fournit les tuiles de la carte. Les autorités publiques, lorsque la loi l'exige.",
         `Nous ne vendons pas vos données. Certains prestataires peuvent les traiter hors du Pérou. Pour toute question sur les transferts internationaux, écrivez-nous à ${siteSettings.email}.`,
       ],
     },
@@ -258,14 +258,14 @@ export const privacySections: Record<LegalLocale, LegalSection[]> = {
       body: [
         "Cookies estritamente necessários: usgar_session mantém a sessão iniciada e autoriza as ações da sua conta (HttpOnly, 30 dias); usgar_csrf protege as ações autenticadas contra falsificação de pedidos: o nosso JavaScript lê o token e envia-o no cabeçalho X-CSRF-Token (30 dias); usgar_panel e usgar_panel_csrf são usados apenas pelo pessoal do hotel no painel interno (12 horas); usgar_auth_provider e usgar_auth_redirect (5 minutos), além do PHPSESSID (até fechar o navegador), existem apenas durante a entrada com uma conta social.",
         "O site também guarda a sua preferência de tema, a confirmação do aviso de cookies e, quando o estado de sessão muda, um sinal sem dados de perfil sob usgar_auth_event no armazenamento local para atualizar as outras abas. No armazenamento de sessão guarda uma marca do preloader, um resumo do seu perfil, um identificador de aba e o token de acesso de uma reserva em andamento. O armazenamento de sessão é apagado ao fechar a aba.",
-        "Terceiros: quando nos escreve pelo WhatsApp, a mensagem é tratada pelo WhatsApp (Meta) segundo a sua política de privacidade. O mapa carrega blocos da CARTO e do OpenStreetMap, que recebem o seu endereço IP. Se o hotel combinar consigo um pagamento online, a MercadoPago carrega o seu formulário e pode definir os seus próprios cookies.",
+        "Terceiros: quando nos escreve pelo WhatsApp, a mensagem é tratada pelo WhatsApp (Meta) segundo a sua política de privacidade. O mapa carrega blocos do OpenStreetMap, que recebe o seu endereço IP. Se o hotel combinar consigo um pagamento online, a MercadoPago carrega o seu formulário e pode definir os seus próprios cookies.",
         "Não usamos cookies de análise, publicidade ou marketing. Os cookies estritamente necessários não exigem consentimento ao abrigo do RGPD e da Diretiva ePrivacy; mostramos um aviso que você pode confirmar.",
       ],
     },
     {
       title: "5. Quem recebe seus dados",
       body: [
-        "WhatsApp (Meta), quando nos escreve por esse canal, segundo a sua própria política de privacidade. MercadoPago, se o hotel combinar consigo um pagamento online. QloApps, o sistema de gestão hoteleira onde registramos a sua reserva, em cms.usgarhoteles.com. Hostinger, que hospeda o site e envia os nossos e-mails. Google, Microsoft ou Facebook, apenas se escolher entrar com eles. CARTO e OpenStreetMap, que fornecem os blocos do mapa. Autoridades públicas, quando a lei exige.",
+        "WhatsApp (Meta), quando nos escreve por esse canal, segundo a sua própria política de privacidade. MercadoPago, se o hotel combinar consigo um pagamento online. QloApps, o sistema de gestão hoteleira onde registramos a sua reserva, em cms.usgarhoteles.com. Hostinger, que hospeda o site e envia os nossos e-mails. Google, Microsoft ou Facebook, apenas se escolher entrar com eles. OpenStreetMap, que fornece os blocos do mapa. Autoridades públicas, quando a lei exige.",
         `Não vendemos os seus dados. Alguns fornecedores podem tratá-los fora do Peru. Para informações sobre transferências internacionais, escreva para ${siteSettings.email}.`,
       ],
     },

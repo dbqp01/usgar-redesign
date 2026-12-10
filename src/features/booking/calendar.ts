@@ -29,9 +29,9 @@ export function addDays(isoDate: string, days: number): string {
 
 export function clampRange(
   checkIn: string,
-  checkOut: string,
-  maxNights = 30
+  checkOut: string
 ): { checkIn: string; checkOut: string } {
+  const maxNights = 30;
   let start = checkIn;
   let end = checkOut;
   if (!start) start = formatISODate(new Date());

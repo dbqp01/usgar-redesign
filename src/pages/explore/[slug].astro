@@ -1,6 +1,6 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { attractions, type Attraction } from "../../data/attractions";
+import { attractions, attractionCategoryIcons, type Attraction } from "../../data/attractions";
 import { useTranslations } from "../../i18n/utils";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { Image } from "astro:assets";
@@ -44,13 +44,6 @@ const categoryLabels: Record<string, { en: string; es: string; fr: string; pt: s
   nature: { en: "Nature & Landscape", es: "Naturaleza y Paisaje", fr: "Nature et Paysage", pt: "Natureza e Paisagem" },
   cultural: { en: "Cultural Experience", es: "Experiencia Cultural", fr: "Experience Culturelle", pt: "Experiencia Cultural" },
   adventure: { en: "Adventure", es: "Aventura", fr: "Aventure", pt: "Aventura" },
-};
-
-const categoryIcons: Record<string, string> = {
-  historical: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 7h18M3 3h18M5 7v14M19 7v14M9 11v6M15 11v6" /></svg>`,
-  nature: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m8 3 4 8 5-5 5 15H2L8 3z" /></svg>`,
-  cultural: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" /><path d="M8 14s1.5 2 4 2 4-2 4-2" /><line x1="9" y1="9" x2="9.01" y2="9" /><line x1="15" y1="9" x2="15.01" y2="9" /></svg>`,
-  adventure: `<svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 17 6-6 4 4 8-8" /><path d="M14 7h6v6" /></svg>`,
 };
 
 const blogSchema = {
@@ -125,7 +118,7 @@ const blogSchema = {
 
       <!-- Category Tag -->
       <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-tertiary/10 text-tertiary mb-4 border border-tertiary/10">
-        <span class="flex items-center text-current" set:html={categoryIcons[attraction.category]}></span>
+        <span class="flex items-center text-current" set:html={attractionCategoryIcons[attraction.category]}></span>
         <span>{categoryLabels[attraction.category][lang]}</span>
       </span>
 

@@ -50,10 +50,8 @@
   },
   "room": {
     "about": "Sobre la habitación",
-    "amenities": "Servicios y comodidades",
     "hotelServices": "Servicios del hotel",
     "inRoomServices": "Servicios en la habitación",
-    "includedFree": "Incluido sin costo extra",
     "baseRate": "Tarifa base",
     "maxCapacity": "Capacidad maxima",
     "guests": "huéspedes",
@@ -86,10 +84,10 @@
   "reviews": {
     "sectionLabel": "Resenas de Huéspedes",
     "title": "Lo Que Dicen Nuestros Huéspedes",
-   "description": "Escucha a los viajeros que han experimentado USGAR Hotels"
-    ,"viewBooking": "Ver reseñas en Booking.com (nueva pestaña)"
-    ,"viewKayak": "Ver reseñas en KAYAK (nueva pestaña)"
-    ,"viewExpedia": "Ver reseñas en Expedia (nueva pestaña)"
+    "description": "Escucha a los viajeros que han experimentado USGAR Hotels",
+    "viewBooking": "Ver reseñas en Booking.com (nueva pestaña)",
+    "viewKayak": "Ver reseñas en KAYAK (nueva pestaña)",
+    "viewExpedia": "Ver reseñas en Expedia (nueva pestaña)"
   },
   "explore": {
     "sectionLabel": "Cercano",
@@ -168,7 +166,6 @@
     "description": "Una experiencia gastronomica inolvidable con ingredientes andinos frescos en el corazón del Cusco."
   },
   "contact": {
-    "sectionTag": "CENTRO DE ATENCION Y SOPORTE 24/7",
     "title": "Contactanos & Planifica tu Viaje",
     "subtitle": "Nos encantaria saber de ti. Ponte en contacto con nuestro equipo bilingüe para reservas directas, traslados privados o consejos de viaje.",
     "getInTouch": "Envia un Mensaje",
@@ -195,7 +192,6 @@
     "altitudeDesc": "Cusco se encuentra a 3,400m de altitud. Contamos con oxígeno concentrado de cortesía las 24 horas e infusiones de mate de coca para tu confort.",
     "receptionTitle": "Recepción & Soporte 24/7",
     "receptionDesc": "Atencion continua en español e inglés para check-in tardio, custodia de maletas e itinerarios a Machu Picchu.",
-    "checkinCheckoutTitle": "Horarios de Entrada y Salida",
     "faqTitle": "Preguntas Frecuentes de Llegada",
     "faqLuggageQ": "Puedo guardar mi equipaje antes del check-in o después del check-out?",
     "faqLuggageA": "Si, ofrecemos guardado de equipaje 100% gratuito y custodiado mientras exploras Cusco o realizas la excursión a Machu Picchu.",
@@ -212,7 +208,7 @@
     "heroImageCaption": "El patio, San Pedro",
     "checkinHours": "Check-in desde las {time}"
   },
- "gallery": {
+  "gallery": {
     "viewPhoto": "Ver foto {n}",
     "openVideo": "Abrir video de la habitación {name}",
     "title": "Galeria de Fotos",
@@ -225,14 +221,12 @@
   "about": {
     "sectionLabel": "Nosotros",
     "patioAlt": "Patio Inca Colonial USGAR Hotels",
-    "fachadaAlt": "Fachada USGAR Hotels",
     "muralAlt": "Habitación de USGAR Hotels con mural andino pintado a mano"
   },
   "book": {
     "available": "disponibles",
     "title": "Completa tu Reserva",
     "subtitle": "Por favor, introduce los datos del huésped principal y confirma las fechas para proceder al pago seguro.",
-    "selectRoom": "Selecciona tu Habitación",
     "selected": "Seleccionada",
     "select": "Seleccionar",
     "guestDetails": "Datos del Huésped Principal",
@@ -240,7 +234,6 @@
     "fullName": "Nombre Completo",
     "phoneWhatsApp": "Telefono / WhatsApp",
     "airportPickupCheckbox": "¿Deseas traslado privado desde el Aeropuerto de Cusco?",
-    "flightTimeLabel": "Horario aproximado de llegada",
     "flightTimeExactLabel": "Hora Exacta de Aterrizaje *",
     "flightDetailsLabel": "N° de Vuelo y Aerolínea *",
     "transferBadge": "Costo Adicional · Coordinación de Recogida",
@@ -266,10 +259,7 @@
     "flightDetailsPlaceholder": "Ej: LATAM LA2015",
     "guestTransferValidation": "Para coordinar tu traslado privado, ingresa la hora exacta de aterrizaje y el número de vuelo.",
     "arrivalNoteShort": "(~45 min tras aterrizaje)",
-    "arrivalCalculationTitle": "Cálculo estimado de llegada",
-    "arrivalCalculationText": "Tiempo de transito: ~20-30 minutos en auto desde el Aeropuerto de Cusco (CUZ).",
     "estimatedArrivalLabel": "Hora estimada de llegada a USGAR Hotels: ",
-    "estimatedArrivalNote": "* Estimacion basada en 45 minutos (recogida de equipaje + control + traslado).",
     "tripSummary": "Resumen del Viaje",
     "checkinDate": "Fecha de Entrada",
     "checkoutDate": "Fecha de Salida",
@@ -383,7 +373,6 @@
     "contactWhatsApp": "Contactar por WhatsApp",
     "assistance247": "Atencion 24/7",
     "elevatedExperience": "EXPERIENCIA COMPLETA",
-    "alsoIncluded": "También incluimos:",
     "marquee1": "San Pedro",
     "marquee2": "Cusco",
     "marquee3": "Machu Picchu",
@@ -414,7 +403,6 @@
     "calendarTitle": "Selecciona tus fechas",
     "searchAvailability": "Buscar disponibilidad",
     "guestsLabel": "Huéspedes",
-    "toggleCalendar": "Ver Calendario",
     "prevMonth": "Mes anterior",
     "nextMonth": "Mes siguiente",
     "checkIn": "Llegada",
@@ -462,22 +450,10 @@
     "totalLabel": "Total ({n} n)"
   },
   "payment": {
-    "cardNumber": "Número de Tarjeta",
     "sslEncrypted": "Cifrado SSL",
     "securePayment": "Pago Seguro",
-    "expiration": "Vencimiento",
-    "cvv": "CVV",
-    "cardholderName": "Nombre del Titular",
-    "documentType": "Tipo de Documento",
-    "documentNumber": "Número de Documento",
-    "cardNumberPlaceholder": "0000 0000 0000 0000",
-    "expirationPlaceholder": "MM/AA",
-    "cvvPlaceholder": "CVV",
-    "cardholderNamePlaceholder": "Nombre del titular",
-    "documentNumberPlaceholder": "12345678",
     "holdCountdown": "La reserva se libera en {n}",
     "payNow": "Pagar Ahora",
-    "processing": "Procesando pago...",
     "preparing": "Preparando pago seguro...",
     "rejectedGeneric": "El pago fue rechazado. Revisa los datos e intenta de nuevo.",
     "retryCooldown": "Podrás reintentar en {n}",
@@ -514,12 +490,11 @@
     "chargedInPEN": "Se te cobrara en soles peruanos (PEN), equivalente a aproximadamente USD {usd} al tipo de cambio congelado en tu reserva."
   },
   "status": {
-    "ready": "Sistema listo.",
     "close": "Cerrar notificación"
   },
- "profile": {
+  "profile": {
     "pageTitle": "Perfil",
-   "personalDetails": "Datos personales",
+    "personalDetails": "Datos personales",
     "personalInformation": "Información personal",
     "accountProvider": "Proveedor de cuenta",
     "sanctuaryPerk": "Beneficio Sanctuary",
@@ -530,13 +505,23 @@
     "profileUpdated": "Perfil actualizado correctamente.",
     "profileUpdateFailed": "No se pudo actualizar el perfil.",
     "profileConnectionError": "Error de conexión al actualizar el perfil.",
-    "phoneWhatsApp": "Teléfono / WhatsApp"
+    "phoneWhatsApp": "Teléfono / WhatsApp",
+    "preferencesSecurity": "Preferencias y seguridad",
+    "preferencesSubtitle": "Personaliza tus preferencias de estancia y el estado de verificación de tu cuenta.",
+    "authNote": "Tu cuenta se autentica de forma segura mediante tokens JWT HttpOnly.",
+    "directBookingVip": "VIP reserva directa",
+    "sanctuaryPerkDesc": "Desayuno andino gratuito y concentrador de oxígeno de cortesía a la llegada.",
+    "avatarAlt": "Perfil de usuario",
+    "loadingProfile": "Cargando perfil…",
+    "guestBadge": "Huésped",
+    "helloUser": "Hola, {name}",
+    "cartId": "ID del carrito",
+    "order": "Pedido",
+    "total": "Total",
+    "hotelRoom": "Habitación"
   },
   "legal": {
-    "eyebrow": "Legal",
-    "privacyTitle": "Política de Privacidad",
-    "termsTitle": "Términos y Condiciones",
-    "updatedLabel": "Última actualización"
+    "eyebrow": "Legal"
   },
   "meta": {
     "rooms": "Cuatro tipos de habitación en San Pedro, Cusco: murales andinos pintados a mano, textiles artesanales y luz cálida. Reserva directo y ahorra.",
@@ -553,12 +538,6 @@
     "message": "La página que buscas no existe o fue movida.",
     "backHome": "Volver al inicio",
     "contactUs": "Contáctanos"
-  },
-  "cookie": {
-    "title": "Cookies",
-    "text": "Solo usamos cookies esenciales para proteger tu reserva e inicio de sesión. No usamos cookies de marketing ni de analitica.",
-    "accept": "Aceptar",
-    "decline": "Rechazar"
   },
   "cursor": {
     "view": "VER",

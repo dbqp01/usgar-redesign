@@ -10,12 +10,8 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const platforms = [
-  { id: 'tripadvisor', name: 'TRIPADVISOR', text: 'text-emerald-500', label: 'VERIFIED TRIPADVISOR REVIEW' },
-  { id: 'booking', name: 'BOOKING.COM', text: 'text-blue-600', label: 'VERIFIED BOOKING.COM GUEST' },
-  { id: 'google', name: 'GOOGLE', text: 'text-google-blue', label: 'VERIFIED GOOGLE LOCAL GUIDE' },
-  { id: 'expedia', name: 'EXPEDIA', text: 'text-amber-500', label: 'VERIFIED EXPEDIA TRAVELER' },
-] as const;
+// Todas las reseñas mostradas son de Booking.com (extraídas).
+const platform = { id: 'booking', name: 'BOOKING.COM', text: 'text-blue-600' } as const;
 
 // URLs públicas de reseñas del hotel (scores reales extraídos).
 // El ribbon y las tarjetas enlazan a las plataformas (target _blank).
@@ -74,9 +70,6 @@ const platformUrls = {
     <div id="velocity-marquee-track" class="marquee-css-track gap-8">
       {
         [...reviews, ...reviews].map((review, index) => {
-          // Todas las reseñas mostradas son de Booking.com (extraidas)
-          const platform = platforms[1];
-
           return (
             <a
               href={platformUrls.booking}

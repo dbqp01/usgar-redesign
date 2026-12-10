@@ -3,7 +3,6 @@ import Layout from '../layouts/Layout.astro';
 import { useTranslations, type Locale } from "../i18n/utils";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
-export const prerender = true;
 
 const lang = (Astro.currentLocale || "en") as Locale;
 const t = useTranslations(lang);
@@ -18,6 +17,14 @@ const statusLabels = JSON.stringify({
   expired: t('auth.statusExpired'),
   cancelled: t('auth.statusCancelled'),
   completed: t('auth.statusCompleted'),
+});
+const uiLabels = JSON.stringify({
+  greeting: t('profile.helloUser'),
+  myBookings: t('auth.myBookings'),
+  cartId: t('profile.cartId'),
+  order: t('profile.order'),
+  total: t('profile.total'),
+  hotelRoom: t('profile.hotelRoom'),
 });
 ---
 
@@ -54,7 +61,7 @@ const statusLabels = JSON.stringify({
     <div id="bookings-loading" class="text-center py-12">
       <div class="inline-block w-8 h-8 border-4 border-primary border-t-transparent rounded-full animate-spin"></div>
       <p class="mt-4 text-sm text-text-secondary-light dark:text-text-secondary-dark font-medium">
-        Loading your reservations...
+        {t('auth.loading')}
       </p>
     </div>
 
@@ -98,9 +105,10 @@ const statusLabels = JSON.stringify({
     (window as any).__usgarFormatPrice = formatPrice;
   </script>
 
-  <script is:inline define:vars={{ statusLabels, homeUrl }}>
+  <script is:inline define:vars={{ statusLabels, uiLabels, homeUrl }}>
     (function() {
       const STATUS_LABELS = JSON.parse(statusLabels);
+      const LABELS = JSON.parse(uiLabels);
       // Escapa valores interpolados en templates HTML (XSS). La API responde
       // JSON con datos sin escapar (el escape de salida vive aca, no en el input).
       function escapeHtml(value) {
@@ -127,7 +135,7 @@ const statusLabels = JSON.stringify({
           if (!userData.success || !userData.user) throw new Error('Unauthenticated');
 
           const user = userData.user;
-          if (greetingEl) greetingEl.textContent = user.name ? `Hello, ${user.name}` : 'My Bookings';
+          if (greetingEl) greetingEl.textContent = user.name ? LABELS.greeting.replace('{name}', user.name) : LABELS.myBookings;
           if (emailEl) emailEl.textContent = user.email;
           if (logoutBtn) {
             logoutBtn.classList.remove('hidden');
@@ -179,7 +187,7 @@ const statusLabels = JSON.stringify({
               // room_data: LISTA (multi-room); primer room para
               // el nombre (legacy: objeto unico con room_name).
               const rd = Array.isArray(b.room_data) ? b.room_data[0] : b.room_data;
-              const roomName = rd?.room_name || rd?.name?.en || rd?.name || b.id_room_type || 'Hotel Room';
+              const roomName = rd?.room_name || rd?.name?.en || rd?.name || b.id_room_type || LABELS.hotelRoom;
 
               return `
                 <div class="bg-surface-card-light dark:bg-surface-card-dark p-6 rounded-2xl border border-black/10 dark:border-white/10 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -194,11 +202,11 @@ const statusLabels = JSON.stringify({
                        ${escapeHtml(b.checkin)} - ${escapeHtml(b.checkout)}
                     </p>
                     <p class="text-xs font-mono text-stone-400">
-                      Cart ID: ${escapeHtml(b.cart_id)} ${b.qlo_order_id ? '| Order: ' + escapeHtml(b.qlo_order_id) : ''}
+                      ${escapeHtml(LABELS.cartId)}: ${escapeHtml(b.cart_id)} ${b.qlo_order_id ? '| ' + escapeHtml(LABELS.order) + ': ' + escapeHtml(b.qlo_order_id) : ''}
                     </p>
                   </div>
                   <div class="text-left md:text-right">
-                    <span class="text-xs text-text-secondary-light dark:text-text-secondary-dark block">Total</span>
+                    <span class="text-xs text-text-secondary-light dark:text-text-secondary-dark block">${escapeHtml(LABELS.total)}</span>
                     <span class="font-bold text-xl text-primary">${window.__usgarFormatPrice(b.price_snapshot, 'USD', 'en')}</span>
                   </div>
                 </div>

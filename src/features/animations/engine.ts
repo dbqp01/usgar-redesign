@@ -14,14 +14,10 @@ const PREFERS_REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 const PREFERS_NO_REDUCE = '(prefers-reduced-motion: no-preference)';
 
 // Módulos exclusivos de la home: se cargan bajo demanda para no inflar el bundle
-// base que comparten todas las páginas (heritage, marquee, tilt...).
+// base que comparten todas las páginas (heritage, tilt...).
 async function loadHomeModules(generation: number): Promise<boolean> {
-  const [heritage, marquee] = await Promise.all([
-    import('./modules/heritageStory'),
-    import('./modules/velocityMarquee'),
-  ]);
+  const heritage = await import('./modules/heritageStory');
   if (!isLifecycleGenerationCurrent(generation)) return false;
-  register('marquee', marquee.initVelocityMarquee());
   register('heritage', heritage.initHeritageStory());
   register('reveals', initGlobalReveals());
   // Sin ScrollTrigger.refresh(true): no queda ningun trigger con scrub que
@@ -38,7 +34,10 @@ export function bootHomeAnimations(): void {
   mm.add(
     {
       isDesktop: '(min-width: 768px)',
-      isMobile: '(max-width: 767px)',
+      // GSAP solo invoca el callback si al menos una condicion casa; sin la
+      // rama movil, en telefonos con movimiento normal no casaba ninguna y
+      // la home quedaba con los .animate-on-scroll ocultos (opacity 0).
+      isMobile: '(max-width: 767.98px)',
       reduceMotion: PREFERS_REDUCED_MOTION,
     },
     (context) => {

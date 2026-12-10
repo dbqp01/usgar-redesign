@@ -126,11 +126,9 @@ const roomTypes = rooms.map(r => ({ value: r.slug, label: r.name[lang] }));
 <script>
   import { buildMonthGrid, nightsBetween, clampRange, formatISODate, addDays } from '../features/booking/calendar';
 import { formatDate } from '../utils/format';
-  import { animateCalendarDays } from '../features/animations/modules/bookingCalendar';
   import { toastApi } from '../features/ui/toast';
 
   let abortController = new AbortController();
-  let cleanupAnim: (() => void) | null = null;
 
   function initBookingWidget() {
     abortController.abort();
@@ -231,8 +229,6 @@ import { formatDate } from '../utils/format';
       renderMonth(month0El, viewYear, viewMonth);
       const next = new Date(viewYear, viewMonth + 1, 1);
       renderMonth(month1El, next.getFullYear(), next.getMonth());
-      cleanupAnim?.();
-      cleanupAnim = animateCalendarDays(month0El);
       refreshSelection();
       renderLabel();
       renderRange();
@@ -354,7 +350,5 @@ import { formatDate } from '../utils/format';
   document.addEventListener('astro:page-load', initBookingWidget);
   document.addEventListener('astro:before-preparation', () => {
     abortController.abort();
-    cleanupAnim?.();
-    cleanupAnim = null;
   });
 </script>

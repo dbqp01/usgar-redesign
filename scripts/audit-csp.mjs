@@ -87,7 +87,7 @@ for (const p of pages) {
   });
   try {
     await page.goto(base + p, { waitUntil: 'domcontentloaded', timeout: 30000 });
-    // Scroll hasta el final: dispara el mapa de Leaflet (tiles de Carto) y las
+    // Scroll hasta el final: dispara el mapa de Leaflet (tiles de OpenStreetMap) y las
     // imagenes lazy, que son los recursos que mas se escapan de una allowlist.
     await page.evaluate(async () => {
       const step = window.innerHeight;

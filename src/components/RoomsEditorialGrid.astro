@@ -102,7 +102,7 @@ const galleryRooms = rooms.slice(0, 4).map((room) => ({
 </section>
 
 <script>
-  import { initRoomsGallery } from '../features/animations/modules/roomsGallery';
+  import { initRevealGroup } from '../features/animations/modules/globalReveals';
 
   let cleanup: (() => void) | null = null;
 
@@ -110,7 +110,7 @@ const galleryRooms = rooms.slice(0, 4).map((room) => ({
     const root = document.querySelector('[data-rooms-gallery]') as HTMLElement | null;
     if (!root) return;
     cleanup?.();
-    cleanup = initRoomsGallery(root);
+    cleanup = initRevealGroup(root, '[data-room-card]');
   }
 
   document.addEventListener('astro:page-load', init);

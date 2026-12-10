@@ -21,7 +21,6 @@ const distDir = path.join(root, 'dist');
 const errors = [];
 const warnings = [];
 const err = (code, msg) => errors.push(`[${code}] ${msg}`);
-const warn = (code, msg) => warnings.push(`[${code}] ${msg}`);
 
 function walk(dir, acc = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

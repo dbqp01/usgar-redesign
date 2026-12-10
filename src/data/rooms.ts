@@ -1,5 +1,18 @@
 import { getCollection } from "astro:content";
+import type { ImageMetadata } from "astro";
 import { fallbackChain, type Locale } from "../i18n/utils";
+
+// Los JSON guardan rutas logicas /assets/rooms/...; aqui se resuelven al
+// archivo con hash que Astro emite desde src/assets (una sola copia).
+const roomImageFiles = import.meta.glob<{ default: ImageMetadata }>(
+  "../assets/rooms/**/*.jpg",
+  { eager: true }
+);
+
+function resolveRoomImage(path: string): string {
+  const relative = path.replace(/^\/assets\/rooms\//, "");
+  return roomImageFiles[`../assets/rooms/${relative}`]?.default.src ?? path;
+}
 
 // Resolve a `<field>_<locale>` column through the shared key-level fallback
 // chain (fr -> en -> es, pt -> es -> en; single source in src/i18n/utils.ts).
@@ -53,7 +66,7 @@ export const rooms: Room[] = rawRooms.map(({ data: r }) => ({
   beds: r.beds,
   pricePerNight: r.pricePerNight,
   amenities: r.amenities,
-  images: r.images ?? [],
+  images: (r.images ?? []).map(resolveRoomImage),
   photoFolder: r.photoFolder,
   hasVideoTour: r.hasVideoTour,
   amenityLabels: Object.fromEntries(
@@ -68,7 +81,3 @@ export const rooms: Room[] = rawRooms.map(({ data: r }) => ({
     ])
   ),
 }));
-
-export function getRoomBySlug(slug: string): Room | undefined {
-  return rooms.find((r) => r.slug === slug);
-}

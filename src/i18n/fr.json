@@ -50,10 +50,8 @@
   },
   "room": {
     "about": "A propos de la chambre",
-    "amenities": "Services et conforts",
     "hotelServices": "Services de l'hôtel",
     "inRoomServices": "Services dans la chambre",
-    "includedFree": "Inclus sans frais supplémentaires",
     "baseRate": "Tarif de base",
     "maxCapacity": "Capacité maximale",
     "guests": "voyageurs",
@@ -86,10 +84,10 @@
   "reviews": {
     "sectionLabel": "Avis des Clients",
     "title": "Ce que disent nos clients",
-   "description": "Decouvrez les temoignages des voyageurs qui ont sejourne a USGAR Hôtels"
-    ,"viewBooking": "Voir les avis sur Booking.com (nouvel onglet)"
-    ,"viewKayak": "Voir les avis sur KAYAK (nouvel onglet)"
-    ,"viewExpedia": "Voir les avis sur Expedia (nouvel onglet)"
+    "description": "Decouvrez les temoignages des voyageurs qui ont sejourne a USGAR Hôtels",
+    "viewBooking": "Voir les avis sur Booking.com (nouvel onglet)",
+    "viewKayak": "Voir les avis sur KAYAK (nouvel onglet)",
+    "viewExpedia": "Voir les avis sur Expedia (nouvel onglet)"
   },
   "explore": {
     "sectionLabel": "A Proximité",
@@ -168,7 +166,6 @@
     "description": "Une expérience gastronomique inoubliable avec des ingredients andins frais au cœur de Cusco."
   },
   "contact": {
-    "sectionTag": "CENTRE D'ASSISTANCE & SUPPORT 24/7",
     "title": "Contactez-nous & Planifiez votre Voyage",
     "subtitle": "Nous serions ravis d'avoir de vos nouvelles. Contactez notre équipe bilingue pour vos reservations directes, transferts privés ou conseils de voyage.",
     "getInTouch": "Envoyer un Message",
@@ -195,7 +192,6 @@
     "altitudeDesc": "Cusco se trouve a 3 400m d'altitude. Nous mettons a votre disposition des concentrateurs d'oxygène gratuits 24h/24 et de la tisane de coca.",
     "receptionTitle": "Réception & Assistance 24/7",
     "receptionDesc": "Assistance bilingue continue pour les enregistrements tardifs, la consigne a bagages gratuite et les excursions au Machu Picchu.",
-    "checkinCheckoutTitle": "Horaires d'Arrivée et de Départ",
     "faqTitle": "Foire Aux Questions - Arrivée",
     "faqLuggageQ": "Puis-je laisser mes bagages avant le check-in ou après le check-out ?",
     "faqLuggageA": "Oui ! Nous proposons une consigne a bagages 100% gratuite et sécurisée pendant vos visites ou votre excursion au Machu Picchu.",
@@ -212,7 +208,7 @@
     "heroImageCaption": "La cour, San Pedro",
     "checkinHours": "Check-in à partir de {time}"
   },
- "gallery": {
+  "gallery": {
     "viewPhoto": "Voir la photo {n}",
     "openVideo": "Ouvrir la visite vidéo de {name}",
     "title": "Galerie Photos",
@@ -225,14 +221,12 @@
   "about": {
     "sectionLabel": "A Propos de Nous",
     "patioAlt": "Patio inca colonial de l'USGAR Hôtels",
-    "fachadaAlt": "Facade coloniale de l'USGAR Hôtels",
     "muralAlt": "Chambre USGAR Hotels avec fresque andine peinte à la main"
   },
   "book": {
     "available": "disponibles",
     "title": "Finalisez Votre Réservation",
     "subtitle": "Veuillez saisir les coordonnees du voyageur principal et confirmer vos dates pour proceder au paiement sécurisé.",
-    "selectRoom": "Selectionnez Votre Chambre",
     "selected": "Sélectionnée",
     "select": "Selectionner",
     "guestDetails": "Coordonnees du Voyageur Principal",
@@ -240,7 +234,6 @@
     "fullName": "Nom Complet",
     "phoneWhatsApp": "Telephone / WhatsApp",
     "airportPickupCheckbox": "Avez-vous besoin d'un transfert privé depuis l'aéroport ?",
-    "flightTimeLabel": "Heure d'arrivée approximative de votre vol",
     "flightTimeExactLabel": "Heure exacte d'atterrissage du vol *",
     "flightDetailsLabel": "N° de vol et Compagnie aérienne *",
     "transferBadge": "Frais supplémentaires · Coordination directe",
@@ -266,10 +259,7 @@
     "flightDetailsPlaceholder": "ex. LATAM LA2015",
     "guestTransferValidation": "Pour organiser votre transfert privé, veuillez saisir l'heure exacte d'atterrissage et le numéro de vol.",
     "arrivalNoteShort": "(~45 min après l'atterrissage)",
-    "arrivalCalculationTitle": "Calcul d'Heure d'Arrivée Estimee",
-    "arrivalCalculationText": "Temps de trajet : ~20-30 minutes en voiture depuis l'aéroport de Cusco (CUZ).",
     "estimatedArrivalLabel": "Heure d'arrivée estimee à USGAR Hôtels : ",
-    "estimatedArrivalNote": "* Estimation basee sur 45 minutes (récupération des bagages + douane + transfert).",
     "tripSummary": "Recapitulatif du Voyage",
     "checkinDate": "Date d'Arrivée",
     "checkoutDate": "Date de Départ",
@@ -383,7 +373,6 @@
     "contactWhatsApp": "Contacter par WhatsApp",
     "assistance247": "Assistance 24/7",
     "elevatedExperience": "Expérience Complète",
-    "alsoIncluded": "Aussi inclus :",
     "marquee1": "San Pedro",
     "marquee2": "Cusco",
     "marquee3": "Machu Picchu",
@@ -414,7 +403,6 @@
     "calendarTitle": "Choisissez vos dates",
     "searchAvailability": "Vérifier la disponibilité",
     "guestsLabel": "Voyageurs",
-    "toggleCalendar": "Voir le Calendrier",
     "prevMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
     "checkIn": "Arrivée",
@@ -462,22 +450,10 @@
     "totalLabel": "Total ({n} n)"
   },
   "payment": {
-    "cardNumber": "Numéro de carte",
     "sslEncrypted": "Chiffrement SSL",
     "securePayment": "Paiement Sécurisé",
-    "expiration": "Expiration",
-    "cvv": "CVV",
-    "cardholderName": "Nom du titulaire",
-    "documentType": "Type de document",
-    "documentNumber": "Numéro de document",
-    "cardNumberPlaceholder": "0000 0000 0000 0000",
-    "expirationPlaceholder": "MM/AA",
-    "cvvPlaceholder": "CVV",
-    "cardholderNamePlaceholder": "Nom du titulaire",
-    "documentNumberPlaceholder": "12345678",
     "holdCountdown": "La réservation expire dans {n}",
     "payNow": "Payer maintenant",
-    "processing": "Traitement du paiement...",
     "preparing": "Préparation du paiement sécurisé...",
     "rejectedGeneric": "Votre paiement a été refusé. Vérifiez les informations et réessayez.",
     "retryCooldown": "Vous pourrez réessayer dans {n}",
@@ -514,12 +490,11 @@
     "chargedInPEN": "Le paiement sera effectue en soles peruviens (PEN), soit environ USD {usd} au taux fixe lors de votre reservation."
   },
   "status": {
-    "ready": "Système prêt",
     "close": "Fermer la notification"
   },
- "profile": {
+  "profile": {
     "pageTitle": "Profil",
-   "personalDetails": "Détails personnels",
+    "personalDetails": "Détails personnels",
     "personalInformation": "Informations personnelles",
     "accountProvider": "Fournisseur du compte",
     "sanctuaryPerk": "Avantage Sanctuary",
@@ -530,13 +505,23 @@
     "profileUpdated": "Profil mis à jour avec succès.",
     "profileUpdateFailed": "Impossible de mettre à jour le profil.",
     "profileConnectionError": "Erreur de connexion lors de la mise à jour du profil.",
-    "phoneWhatsApp": "Téléphone / WhatsApp"
+    "phoneWhatsApp": "Téléphone / WhatsApp",
+    "preferencesSecurity": "Préférences et sécurité",
+    "preferencesSubtitle": "Personnalisez vos préférences de séjour et le statut de vérification de votre compte.",
+    "authNote": "Votre compte est authentifié en toute sécurité via des jetons JWT HttpOnly.",
+    "directBookingVip": "VIP réservation directe",
+    "sanctuaryPerkDesc": "Petit-déjeuner andin gratuit et concentrateur d'oxygène offert à l'arrivée.",
+    "avatarAlt": "Profil de l'utilisateur",
+    "loadingProfile": "Chargement du profil…",
+    "guestBadge": "Invité",
+    "helloUser": "Bonjour, {name}",
+    "cartId": "ID du panier",
+    "order": "Commande",
+    "total": "Total",
+    "hotelRoom": "Chambre d'hôtel"
   },
   "legal": {
-    "eyebrow": "Juridique",
-    "privacyTitle": "Politique de Confidentialité",
-    "termsTitle": "Conditions Generales",
-    "updatedLabel": "Derniere mise a jour"
+    "eyebrow": "Juridique"
   },
   "meta": {
     "rooms": "Quatre types de chambres à San Pedro, Cusco : fresques andines peintes à la main, textiles artisanaux et lumière chaude. Réservez en direct.",
@@ -553,12 +538,6 @@
     "message": "La page que vous cherchez n'existe pas ou a été déplacée.",
     "backHome": "Retour à l'accueil",
     "contactUs": "Nous contacter"
-  },
-  "cookie": {
-    "title": "Cookies",
-    "text": "Nous utilisons uniquement des cookies essentiels pour sécuriser votre réservation et votre connexion. Nous n'utilisons ni cookies marketing ni cookies d'analyse.",
-    "accept": "Accepter",
-    "decline": "Refuser"
   },
   "cursor": {
     "view": "VOIR",

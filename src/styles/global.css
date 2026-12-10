@@ -108,7 +108,6 @@
   --color-primary-soft: #A78BBD;     /* Lavanda legible sobre superficies oscuras (AA ~7:1 sobre #121214) */
   --color-purple-soft: #8E7A9A;      /* Bordes decorativos, iconos secundarios */
   --color-purple-pastel: #C8B8D0;    /* Dark mode secondary text, card bg */
-  --color-purple-bg: #F4F0F6;        /* Light mode section alternating bg */
 
   /* === AMARILLOS / DORADOS (Familia Secundaria & Logo Brand) === */
   --color-gold-vibrant: #F7D100;     /* Amarillo intenso exacto del logo Usgar SVG */
@@ -118,15 +117,12 @@
      dark: #E8D48B (amarillo suave de promos) via .dark. */
   --color-secondary-light: #806D23; /* Amarillo Suave — promotions */
   --color-secondary-dark: #8C6903;  /* Dorado profundo — prices, stars (light); dark: #9E7A23 */
-  --color-cream-active: #F7EAA4;    /* Input focus ring */
 
   /* === VERDES / TURQUESAS (Familia Terciaria) === */
   --color-tertiary: #065952;         /* Verde Pino — booking/reserve buttons */
   --color-tertiary-light: #2A7B72;   /* Turquesa — links, interactive details */
   --color-tertiary-dark: #04403B;    /* Hover on tertiary elements */
   --color-mint: #5BB5AC;             /* Service icons, amenity indicators */
-  --color-green-pastel: #9EE0DA;     /* Room card borders */
-  --color-green-bg: #F0F7F6;         /* Service card backgrounds */
 
   /* === FONDOS ESTÉTICOS (Nuevos — v2) === */
   --color-surface-light: #FFFFFF;         /* Pure White — light mode page bg */
@@ -146,15 +142,9 @@
   --color-teal-brand: #2DB5A0;       /* Teal brand — contact/booking accents */
   --color-teal-deep: #007C6D;        /* Teal legible (light 5.1:1); dark: #1F9484 via .dark */
   --color-teal-light: #4ECBB8;       /* Teal claro (dark mode) */
-  /* Status system (StatusBanner) */
-  --color-status-success: #0CB2A3;   /* Status success LED (teal) */
-  --color-status-info: #D4AF37;      /* Status info (dorado inca) */
   --color-status-info-deep: #99751C; /* Status info profundo */
-  --color-status-bg-dark: #101010;   /* Status banner fondo dark */
   /* Dorado brillante (LED, bordes, acentos) */
   --color-gold-bright: #EACA1C;      /* Amarillo LED/acento brillante */
-  /* Map & misc surfaces */
-  --color-map-surface: #E7E4DE;      /* LocationMap panel light */
   --color-cream-lavender: #8C6900;   /* Comillas doradas (light legible); dark usa text-secondary */
   /* Social brand colors */
   --color-whatsapp: #25D366;         /* WhatsApp green */
@@ -183,8 +173,6 @@
   /* === ANIMATIONS (Quiet Luxury Editorial) === */
   --animate-pulse-soft: pulse-soft 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-fade-in: fade-in 0.8s ease-out;
-  --animate-status-slide: status-slide 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  --animate-led-glow: led-glow 2s ease-in-out infinite;
 
   /* === ESCALA TIPOGRAFICA (2026-08-15, decisión del dueño: "bajar de 100%
      a 85-90%, siento muy apretado todo") — títulos grandes a ~87%; el cuerpo
@@ -207,15 +195,6 @@
     to { opacity: 1; }
   }
 
-  @keyframes status-slide {
-    from { transform: translateY(12px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-  }
-
-  @keyframes led-glow {
-    0%, 100% { opacity: 1; filter: drop-shadow(0 0 4px currentColor); }
-    50% { opacity: 0.4; filter: drop-shadow(0 0 1px currentColor); }
-  }
 }
 
 /* ============================================
@@ -530,10 +509,6 @@ html.dark ::view-transition-new(root) {
 /* ============================================
    Typographic Marquee (Editorial Divider)
    ============================================ */
-.marquee-tipographic-track {
-  will-change: transform;
-}
-
 .marquee-tipographic-text {
   display: flex;
   align-items: center;
@@ -677,20 +652,6 @@ h1, h2, h3 {
 }
 
 /* Magic UI: Animated Shiny Text */
-.shiny-text-gold {
-  background: linear-gradient(110deg, var(--color-secondary) 30%, #ffffff 50%, var(--color-secondary) 70%);
-  background-size: 200% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: shiny-text 7s ease-in-out infinite;
-}
-
-@keyframes shiny-text {
-  0%, 100% { background-position: -200% 0; }
-  50% { background-position: 200% 0; }
-}
-
 /* Magic UI: Sleek Gold Shimmer Button */
 .btn-shimmer {
   position: relative;

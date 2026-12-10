@@ -1,9 +1,11 @@
 ---
 // src/components/LocationMap.astro
-// Luxury Boutique Location Map: CARTO Dark Matter + Interactive Leaflet,
-// hotel pin blanco con pulso radar dorado, POI landmarks, glassmorphism
-// overlays y Google Maps CTA. Tiles dark_all de cartocdn y pin blanco +
-// ping bg-secondary confirmados en locationMap.ts.
+// Luxury Boutique Location Map: Leaflet + OpenStreetMap standard tiles
+// (https://tile.openstreetmap.org, keyless; CARTO now watermarks keyless
+// tiles). Warm editorial tile filter, brand pin with gold radar pulse, POI
+// landmarks, glass overlays and Google Maps CTA. Tile URL, attribution and
+// markers live in locationMap.ts; the CSP img-src in public/.htaccess and
+// app/Core/Middleware.php must allow exactly that host.
 import { useTranslations, type Locale } from '../i18n/utils';
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { locationCopy } from '../i18n/location';
@@ -60,21 +62,14 @@ const pois = [
     <div class="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
       <!-- Map Container (light tiles, follows theme) -->
       <div class="relative min-h-[420px] overflow-hidden rounded-[2rem] border border-black/10 bg-white shadow-xl dark:border-white/10 dark:bg-surface-card-dark sm:min-h-[520px]">
-        <div id="location-map" class="absolute inset-0" data-lat={lat} data-lng={lng} data-pois={JSON.stringify(pois)}></div>
+        <div id="location-map" class="absolute inset-0" role="region" aria-label={t('map.title')} data-lat={lat} data-lng={lng} data-pois={JSON.stringify(pois)}></div>
 
         <!-- Coordinates overlay (enlaza a Google Maps con la dirección) -->
         <div class="absolute top-5 left-5 pointer-events-none z-[1001]">
-          <a href={directionsUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 font-mono text-[11px] tracking-widest text-stone-800 bg-white/85 backdrop-blur-md px-4 py-2 rounded-full border border-black/10 shadow-lg hover:shadow-xl hover:bg-white transition-[box-shadow,background-color]">
+          <a href={directionsUrl} target="_blank" rel="noopener noreferrer" class="pointer-events-auto inline-flex items-center gap-1.5 font-mono text-[11px] tracking-widest text-stone-800 bg-white/85 backdrop-blur-md px-4 py-2 rounded-full border border-black/10 shadow-lg hover:shadow-xl hover:bg-white transition-[box-shadow,background-color]">
             <span class="h-2 w-2 rounded-full bg-secondary animate-pulse"></span>
             {Math.abs(lat).toFixed(4)}° {lat < 0 ? 'S' : 'N'} / {Math.abs(lng).toFixed(4)}° {lng < 0 ? 'W' : 'E'}
           </a>
-        </div>
-
-        <!-- Location Badge overlay -->
-        <div class="absolute top-5 right-5 pointer-events-none z-[1001]">
-          <span class="inline-block font-mono text-[11px] tracking-widest text-stone-800 bg-white/85 backdrop-blur-md px-4 py-2 rounded-full border border-black/10 shadow-lg">
-            {t('map.locationOverlay')}
-          </span>
         </div>
 
         <!-- Directions CTA -->
@@ -141,8 +136,46 @@ const pois = [
 
 <style is:global>
   .leaflet-container {
-    background-color: #f2efe8 !important;
+    background-color: #f2ece0 !important;
     font-family: inherit;
+  }
+  /* OSM Standard is colourful and busy next to the brand's quiet palette; the
+     filter turns it into a warm, muted editorial map. One pane-level layer
+     instead of one filter per tile. Inverted, it gives the dark theme its map
+     instead of flashing a white tile. */
+  #location-map .leaflet-tile-pane {
+    filter: grayscale(0.4) sepia(0.35) saturate(0.7) hue-rotate(-8deg) brightness(1.04) contrast(0.9);
+  }
+  .dark #location-map .leaflet-tile-pane {
+    filter: grayscale(0.3) invert(1) hue-rotate(180deg) brightness(0.74) contrast(0.92) saturate(0.55);
+  }
+  .dark .leaflet-container {
+    background-color: #141414 !important;
+  }
+  /* Parchment shimmer while Leaflet's idle init and the first tiles load. */
+  #location-map::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 450;
+    pointer-events: none;
+    background: linear-gradient(100deg, #f2ece0 30%, #faf7f0 50%, #f2ece0 70%);
+    background-size: 200% 100%;
+    animation: map-shimmer 1.6s linear infinite;
+    opacity: 1;
+    transition: opacity 0.4s ease;
+  }
+  #location-map.is-map-ready::before {
+    opacity: 0;
+  }
+  .dark #location-map::before {
+    background: linear-gradient(100deg, #141414 30%, #1f1f1f 50%, #141414 70%);
+  }
+  @keyframes map-shimmer {
+    to { background-position: -200% 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #location-map::before { animation: none; }
   }
   .usgar-leaflet-popup .leaflet-popup-content-wrapper {
     background: rgba(255, 255, 255, 0.97);
@@ -156,6 +189,12 @@ const pois = [
     background: rgba(255, 255, 255, 0.97);
     border: 1px solid rgba(140, 105, 0, 0.25);
   }
+  .dark .usgar-leaflet-popup .leaflet-popup-content-wrapper,
+  .dark .usgar-leaflet-popup .leaflet-popup-tip {
+    background: rgba(20, 20, 20, 0.97);
+    border-color: rgba(212, 175, 55, 0.3);
+    color: #f4f4f4;
+  }
   .usgar-leaflet-tooltip {
     background: rgba(255, 255, 255, 0.95) !important;
     backdrop-filter: blur(8px);
@@ -163,6 +202,11 @@ const pois = [
     border-radius: 9999px !important;
     color: #181818 !important;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15) !important;
+  }
+  .dark .usgar-leaflet-tooltip {
+    background: rgba(20, 20, 20, 0.95) !important;
+    border-color: rgba(212, 175, 55, 0.35) !important;
+    color: #f4f4f4 !important;
   }
   .leaflet-control-zoom {
     border: 1px solid rgba(0, 0, 0, 0.1) !important;
@@ -172,23 +216,65 @@ const pois = [
     background: rgba(255, 255, 255, 0.9) !important;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important;
     margin-right: 1.25rem !important;
-    margin-bottom: 1.25rem !important;
+    margin-top: 1.25rem !important;
+  }
+  .dark .leaflet-control-zoom {
+    background: rgba(20, 20, 20, 0.85) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
   }
   .leaflet-control-zoom a {
     background: transparent !important;
     color: #181818 !important;
     border-bottom: 1px solid rgba(0, 0, 0, 0.08) !important;
   }
+  .dark .leaflet-control-zoom a {
+    color: #f4f4f4 !important;
+    border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+  }
   .leaflet-control-zoom a:hover {
     background: rgba(212, 175, 55, 0.25) !important;
     color: #8c6900 !important;
   }
+  /* 44px tap targets on touch: the map is static there, the zoom control is
+     the only way to change the view. */
+  @media (pointer: coarse) {
+    .leaflet-control-zoom a {
+      width: 44px !important;
+      height: 44px !important;
+      line-height: 44px !important;
+    }
+  }
+  /* The right inset keeps the attribution visible beside the fixed WhatsApp
+     bubble at the viewport's bottom-right. */
   .leaflet-control-attribution {
-    background: rgba(255, 255, 255, 0.8) !important;
+    background: rgba(255, 255, 255, 0.85) !important;
     color: #78716c !important;
+    font-size: 10px !important;
+    padding: 2px 8px !important;
+    border-radius: 9999px;
+    margin: 0 5rem 0.9rem 0 !important;
+  }
+  @media (max-width: 40rem) {
+    .leaflet-control-attribution {
+      margin-right: 4.25rem !important;
+    }
+  }
+  .dark .leaflet-control-attribution {
+    background: rgba(20, 20, 20, 0.85) !important;
+    color: #a8a29e !important;
   }
   .leaflet-control-attribution a {
     color: #8c6900 !important;
+  }
+  .dark .leaflet-control-attribution a {
+    color: #d4af37 !important;
+  }
+  .dark .usgar-leaflet-popup .text-stone-900,
+  .dark .usgar-leaflet-tooltip span {
+    color: #f4f4f4 !important;
+  }
+  .dark .usgar-leaflet-popup .text-stone-600 {
+    color: #a8a29e !important;
   }
 </style>
 

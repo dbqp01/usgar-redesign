@@ -15,14 +15,13 @@ export async function initLocationMap(
   container: HTMLElement,
   lat: number,
   lng: number,
-  pois: MapPOI[] = [],
-  zoom = 15
+  pois: MapPOI[] = []
 ): Promise<() => void> {
   const L = await (leafletPromise ??= import('leaflet'));
 
   const map = L.map(container, {
     center: [lat, lng],
-    zoom,
+    zoom: 15,
     // En touch el drag del mapa roba el scroll vertical de la página (queja
     // del dueño: "Nearby no permite bajar en celular"). El mapa
     // queda estático en táctil; la navegación va por los links a Google Maps.
@@ -35,36 +34,28 @@ export async function initLocationMap(
     attributionControl: false,
   });
 
-  // Tile layer: CARTO Voyager (light editorial style, warm palette that matches
-  // the brand; dark tiles were flagged as a bug by the owner).
-  // Fallback to OSM Standard if the CARTO CDN is blocked or down (DNS blockers, outages).
-  const cartoTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  // OSM policy: use exactly this apex host, no subdomains; OSM may withdraw
+  // other subdomains at any time. CSP img-src in public/.htaccess and
+  // app/Core/Middleware.php allows this exact host.
+  const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 19,
-    subdomains: 'abcd',
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-  });
-  cartoTiles.addTo(map);
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+  }).addTo(map);
 
-  // ponytail: single provider switch after 3 errors; add retry/second fallback if a real outage shows up
-  let tileErrors = 0;
-  cartoTiles.on('tileerror', () => {
-    if (++tileErrors < 3) return; // ignore isolated tile hiccups
-    cartoTiles.off('tileerror');
-    cartoTiles.remove();
-    // No {r}: OSM Standard serves no @2x tiles (Leaflet docs) — would 404 on retina.
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19,
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-    }).addTo(map);
-    L.control.attribution({ prefix: false }).addTo(map); // OSM policy: attribution must stay visible
-  });
+  // Parchment shimmer until the first tiles land; timeout so a failed load
+  // never leaves the section blank.
+  const markReady = () => container.classList.add('is-map-ready');
+  tiles.once('load', markReady);
+  const readyTimer = setTimeout(markReady, 8000);
 
-  // Custom Zoom Control at bottom right
-  const zoomControl = L.control.zoom({ position: 'bottomright' });
-  zoomControl.addTo(map);
+  // OSM policy: attribution must stay visible.
+  L.control.attribution({ position: 'bottomright', prefix: false }).addTo(map);
 
-  // Hotel Pin: anillo blanco concéntrico + punto, con sombra suave para
-  // leerse sobre los tiles claros; el pulso radar y los POIs usan el dorado.
+  // Zoom control at top right, clear of the directions CTA (bottom left).
+  L.control.zoom({ position: 'topright' }).addTo(map);
+
+  // Hotel Pin: brand purple core, gold ring and radar pulse, white halo so it
+  // reads over the warm OSM tiles.
   const mainIcon = L.divIcon({
     // Keep the original public selector as a compatibility alias for existing
     // E2E/integration consumers while retaining the more specific class for
@@ -72,9 +63,9 @@ export async function initLocationMap(
     className: 'usgar-marker usgar-hotel-marker',
     html: `
       <div class="relative flex items-center justify-center cursor-pointer group">
-        <span class="absolute h-7 w-7 rounded-full border-2 border-white shadow-[0_0_0_2px_rgba(0,0,0,0.15),0_2px_14px_rgba(0,0,0,0.4)]"></span>
-        <span class="absolute h-2.5 w-2.5 rounded-full bg-white shadow-[0_0_0_2px_rgba(0,0,0,0.2),0_0_14px_rgba(0,0,0,0.45)]"></span>
-        <span class="absolute inline-flex h-10 w-10 animate-ping rounded-full bg-secondary/40 opacity-70"></span>
+        <span class="absolute h-8 w-8 rounded-full border-2 border-secondary bg-primary/90 shadow-[0_0_0_3px_rgba(255,255,255,0.92),0_3px_14px_rgba(0,0,0,0.35)]"></span>
+        <span class="absolute h-2.5 w-2.5 rounded-full bg-gold-vibrant shadow-[0_0_0_1.5px_rgba(46,26,56,0.65)]"></span>
+        <span class="absolute inline-flex h-11 w-11 animate-ping rounded-full bg-secondary/35 opacity-70"></span>
       </div>
     `,
     iconSize: [44, 44],
@@ -104,7 +95,7 @@ export async function initLocationMap(
       className: 'usgar-poi-marker',
       html: `
         <div class="group relative flex items-center justify-center transition-transform hover:scale-125 cursor-pointer" data-poi-id="${poi.id}">
-          <div class="h-5 w-5 rounded-full bg-secondary text-stone-900 text-[10px] font-bold flex items-center justify-center border border-white shadow-[0_1px_6px_rgba(0,0,0,0.35)]">${String(i + 1).padStart(2, '0')}</div>
+          <div class="h-5 w-5 rounded-full bg-gold-vibrant text-primary-dark text-[10px] font-bold flex items-center justify-center border border-white shadow-[0_1px_6px_rgba(0,0,0,0.35)]">${String(i + 1).padStart(2, '0')}</div>
         </div>
       `,
       iconSize: [20, 20],
@@ -147,6 +138,7 @@ export async function initLocationMap(
   requestAnimationFrame(() => map.invalidateSize({ pan: false }));
 
   return () => {
+    clearTimeout(readyTimer);
     poiListElements.forEach((el) => {
       const clone = el.cloneNode(true);
       el.parentNode?.replaceChild(clone, el);

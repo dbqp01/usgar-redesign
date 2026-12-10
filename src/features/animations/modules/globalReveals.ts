@@ -69,6 +69,17 @@ export function revealOnEnter(targets: Element[], options: RevealOptions = {}): 
   return () => ctx.revert();
 }
 
+/**
+ * Reveal de un grupo de cards por selector. Guard de movimiento reducido
+ * compartido por las galerías de rooms, services y explore.
+ */
+export function initRevealGroup(root: HTMLElement, selector: string, options: RevealOptions = {}): () => void {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+  const targets = gsap.utils.toArray<HTMLElement>(selector, root);
+  if (!targets.length) return () => {};
+  return revealOnEnter(targets, { y: 24, duration: 0.65, stagger: 0.08, ...options });
+}
+
 export function initGlobalRevealsInstant(): gsap.Context {
   return gsap.context(() => {
     const elements = gsap.utils.toArray('.animate-on-scroll') as HTMLElement[];

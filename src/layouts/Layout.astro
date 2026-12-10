@@ -9,7 +9,6 @@ import MobileBookingBar from '../components/MobileBookingBar.astro';
 import { siteSettings } from '../data/settings';
 import '../styles/global.css';
 import 'lenis/dist/lenis.css';
-import StatusBanner from '../components/ui/StatusBanner.astro';
 import SmoothScroll from '../components/common/SmoothScroll.astro';
 import Preloader from '../components/common/Preloader.astro';
 import CustomCursor from '../components/common/CustomCursor.astro';
@@ -281,7 +280,6 @@ const isLightweightRoute = /^\/(?:book(?:\/|$)|profile(?:\/|$)|my-bookings(?:\/|
     <CookieConsent lang={lang} />
     <WhatsAppButton />
     <MobileBookingBar />
-    <StatusBanner />
     {isLightweightRoute ? null : <SmoothScroll />}
 
     <!-- Slot para scripts de terceros que la doc manda cargar antes de </body> (ej. SDK MercadoPago.js) -->

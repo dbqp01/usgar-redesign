@@ -69,7 +69,7 @@ describe('privacy copy matches the data practices in code', () => {
 
   it('names the processors and third parties that receive data', () => {
     for (const locale of LOCALES) {
-      for (const name of ['MercadoPago', 'QloApps', 'Hostinger', 'Google', 'Microsoft', 'Facebook', 'CARTO', 'OpenStreetMap']) {
+      for (const name of ['MercadoPago', 'QloApps', 'Hostinger', 'Google', 'Microsoft', 'Facebook', 'OpenStreetMap']) {
         expect(privacy[locale]).toContain(name);
       }
     }

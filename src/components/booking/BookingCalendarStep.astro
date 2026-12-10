@@ -143,11 +143,9 @@ const guestOptions = Array.from({ length: 8 }, (_, i) => i + 1);
   import { allocateRooms } from '../../features/booking/roomAllocator';
   import { wizardStore } from '../../features/booking/wizardStore';
   import { bookingService } from '../../services/bookingService';
-  import { animateCalendarDays } from '../../features/animations/modules/bookingCalendar';
   import { toastApi } from '../../features/ui/toast';
 
   let abortController = new AbortController();
-  let cleanupAnim: (() => void) | null = null;
   let stopPolling: (() => void) | null = null;
   let firstCompute = true;
   let userPicked = false;
@@ -366,8 +364,6 @@ const guestOptions = Array.from({ length: 8 }, (_, i) => i + 1);
       renderMonth(month0, viewYear, viewMonth, { lang, weekDays, labels: L, onPick });
       const next = new Date(viewYear, viewMonth + 1, 1);
       renderMonth(month1, next.getFullYear(), next.getMonth(), { lang, weekDays, labels: L, onPick });
-      cleanupAnim?.();
-      cleanupAnim = animateCalendarDays(month0);
       refreshSelection(checkIn, checkOut);
     };
 
@@ -662,7 +658,5 @@ const guestOptions = Array.from({ length: 8 }, (_, i) => i + 1);
     stopPolling?.();
     stopPolling = null;
     abortController.abort();
-    cleanupAnim?.();
-    cleanupAnim = null;
   });
 </script>
