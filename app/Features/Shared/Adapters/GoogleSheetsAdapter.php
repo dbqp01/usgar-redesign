@@ -85,6 +85,17 @@ final class GoogleSheetsAdapter implements SheetReaderPortInterface {
         ]);
     }
 
+    /** Limpia un rango (valores, sin formatos). Necesario antes de reescribir el espejo WEB. */
+    public function clearValues(string $range): void {
+        $url = self::API_BASE . rawurlencode($this->spreadsheetId)
+            . '/values/' . rawurlencode($range)
+            . ':clear';
+        $this->request('POST', $url, '{}', [
+            'Authorization: Bearer ' . $this->token(),
+            'Content-Type: application/json',
+        ]);
+    }
+
     /**
      * Credenciales desde el JSON descargado de la cuenta de servicio.
      *

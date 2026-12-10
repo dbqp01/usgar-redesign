@@ -2,16 +2,20 @@
 declare(strict_types=1);
 
 /**
- * Aplica la hoja IMPORT a MySQL + QloApps. APAGADO por defecto:
- * exige EXCEL_SYNC_ENABLED=1 y el flag --apply.
+ * Aplica la hoja IMPORT a MySQL + QloApps y reescribe el espejo WEB.
+ * APAGADO por defecto: exige EXCEL_SYNC_ENABLED=1 y el flag --apply.
  *
  * Uso:
- *   php scripts/excel-sync-apply.php --google --apply --rooms=101,... [--sheet-id=ID]
- *   php scripts/excel-sync-apply.php hoja.xlsx --apply --rooms=101,...
+ *   php cron/excel-sync.php --google --apply [--rooms=101,...] [--sheet-id=ID]
+ *   php cron/excel-sync.php hoja.xlsx --apply --rooms=101,...
  *
+ * Sin --rooms usa EXCEL_ROOM_CODES del entorno (cron de produccion).
  * Reglas: docs/specs/excel-sync.spec.md. No cancela ordenes pagadas ni edita
  * reservas ya aplicadas: esas filas se reportan como `manual`.
  */
+
+// Solo CLI (cron): nunca ejecucion via web (dist publicado expone cron/).
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
@@ -21,6 +25,7 @@ use App\Features\Booking\Domain\ProvisionalBookingRepository;
 use App\Features\Panel\Domain\ProvisionalManualHoldStore;
 use App\Features\Panel\Domain\SheetReservationApplier;
 use App\Features\Panel\Domain\SheetReservationRepository;
+use App\Features\Panel\Domain\SheetWebMirror;
 use App\Features\Shared\Adapters\GoogleSheetsAdapter;
 use App\Features\Shared\Adapters\QloAppAdapter;
 use App\Features\Shared\SheetSyncException;
@@ -54,12 +59,19 @@ foreach ($args as $arg) {
     }
 }
 
+if ($rooms === null || $rooms === []) {
+    $rooms = array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string)Config::get('EXCEL_ROOM_CODES', ''))
+    )));
+}
+
 if (!$doApply) {
     fwrite(STDERR, "Falta --apply. Para solo validar usa scripts/excel-import-dryrun.php\n");
     exit(1);
 }
-if ($rooms === null || $rooms === [] || (!$useGoogle && $file === null)) {
-    fwrite(STDERR, "Uso: php scripts/excel-sync-apply.php <archivo.xlsx | --google> --apply --rooms=101,102,...\n");
+if ($rooms === [] || (!$useGoogle && $file === null)) {
+    fwrite(STDERR, "Uso: php cron/excel-sync.php <archivo.xlsx | --google> --apply [--rooms=101,102,...]\n");
     exit(1);
 }
 if (Config::get('EXCEL_SYNC_ENABLED', '0') !== '1') {
@@ -67,9 +79,11 @@ if (Config::get('EXCEL_SYNC_ENABLED', '0') !== '1') {
     exit(1);
 }
 
+$sheets = null;
 if ($useGoogle) {
     try {
-        $raw = (new GoogleSheetsAdapter(null, null, $sheetId))->readValues($range);
+        $sheets = new GoogleSheetsAdapter(null, null, $sheetId);
+        $raw = $sheets->readValues($range);
     } catch (SheetSyncException $e) {
         fwrite(STDERR, $e->getMessage() . "\n");
         exit(1);
@@ -146,4 +160,35 @@ echo str_repeat('-', 66) . "\n";
 echo 'Aplicadas: ' . count(array_filter($report['results'], static fn($r) => $r['result'] === 'applied')) . "\n";
 echo "Bloqueadas: {$blocked}\n";
 
-exit(($report['errors'] === [] && $blocked === 0) ? 0 : 2);
+// Espejo WEB: reservas pagadas del sitio, una fila por habitacion. Se
+// reescribe entero (idempotente, sin duplicados). Un fallo de la hoja NUNCA
+// afecta al apply ni a la reserva (RF-08).
+$mirrorFailed = false;
+if ($sheets !== null) {
+    try {
+        $stmt = $pdo->query(
+            "SELECT cart_id, checkin, checkout, guest_data, room_data, price_snapshot, created_at
+             FROM provisional_bookings
+             WHERE status = 'paid' AND checkout >= CURDATE()
+             ORDER BY checkin ASC, cart_id ASC
+             LIMIT 500"
+        );
+        /** @var list<array<string, mixed>> $bookings */
+        $bookings = $stmt === false ? [] : $stmt->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($bookings as $i => $booking) {
+            $guest = is_string($booking['guest_data'] ?? null) ? json_decode($booking['guest_data'], true) : null;
+            $roomLines = is_string($booking['room_data'] ?? null) ? json_decode($booking['room_data'], true) : null;
+            $bookings[$i]['guest_data'] = is_array($guest) ? $guest : [];
+            $bookings[$i]['room_data'] = is_array($roomLines) ? $roomLines : [];
+        }
+        $mirrorRows = SheetWebMirror::buildRows($bookings);
+        $sheets->clearValues('WEB!A2:L1000');
+        $sheets->updateValues('WEB!A1', $mirrorRows);
+        echo 'Espejo WEB: ' . (count($mirrorRows) - 1) . " reservas.\n";
+    } catch (Throwable $e) {
+        $mirrorFailed = true;
+        fwrite(STDERR, 'Espejo WEB fallo (no afecta a las reservas): ' . $e->getMessage() . "\n");
+    }
+}
+
+exit($mirrorFailed ? 1 : (($report['errors'] === [] && $blocked === 0) ? 0 : 2));

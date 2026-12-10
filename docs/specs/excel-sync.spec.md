@@ -1,7 +1,7 @@
 # Spec: Sincronización con la hoja de planificación («Excel como BD»)
 
-**Estado:** en desarrollo (apply implementado y verificado contra producción; apagado por `EXCEL_SYNC_ENABLED=0`)
-**Código:** `app/Features/Panel/` (import/apply) y `scripts/excel-{import-dryrun,sync-apply}.php`
+**Estado:** en desarrollo (apply verificado contra producción y espejo WEB implementado; apagado por `EXCEL_SYNC_ENABLED=0`)
+**Código:** `app/Features/Panel/` (import/apply/mirror), `cron/excel-sync.php` (apply + espejo WEB) y `scripts/excel-import-dryrun.php` (solo dev)
 **Docs relacionadas:** [`PMS.md`](../PMS.md) §D · [`ARCHITECTURE.md`](../ARCHITECTURE.md) · [`ROADMAP.md`](../ROADMAP.md)
 
 ## Propósito
@@ -100,9 +100,10 @@ Variables de entorno: `GOOGLE_SA_KEY_FILE` (JSON local) o
 
 ## Apply (v1)
 
-`php scripts/excel-sync-apply.php --google --apply --rooms=...` (exige
-`EXCEL_SYNC_ENABLED=1`). Ledger propio `sheet_reservations` (se autocrea) con
-`reservation_id` como clave idempotente y los ids `qlo_cart_id` / `qlo_order_id`.
+`php cron/excel-sync.php --google --apply` (exige `EXCEL_SYNC_ENABLED=1`; sin
+`--rooms` usa `EXCEL_ROOM_CODES`). Ledger propio `sheet_reservations` (se
+autocrea) con `reservation_id` como clave idempotente y los ids `qlo_cart_id` /
+`qlo_order_id`.
 
 - Crea el cart en QloApps, registra el hold local que `confirmOrder` exige y,
   si `paid=1`, crea la orden pagada con modulo `excel`.
@@ -116,8 +117,22 @@ Variables de entorno: `GOOGLE_SA_KEY_FILE` (JSON local) o
 - `notes` y el desglose de precio por noche no se envian a QloApps; `total_usd`
   es el total de la estadia.
 - Limite: el apply no cruza la disponibilidad fisica contra reservas web/OTA ya
-  existentes en QloApps. Hasta que exista el espejo `WEB` (RF-08), la hoja debe
-  reflejar esas reservas o el dueno debe revisar el calendario antes de aplicar.
+  existentes en QloApps. El espejo `WEB` (abajo) reduce el riesgo, pero la hoja
+  debe reflejar lo que el dueno conozca y el calendario se revisa antes de
+  aplicar.
+
+## Espejo WEB (v1)
+
+El mismo cron, despues del apply, reescribe la pestana `WEB` desde
+`provisional_bookings` (status `paid` y estancia no terminada): una fila por
+habitacion con `reservation_id` (`WEB-{cart_id}`, sufijo `-1`, `-2` en
+multi-habitacion), `room_type`, `checkin`, `checkout`, `guest_name`, `guests`,
+`channel=web`, `status=confirmed`, `total_usd`, `paid=1`, `updated_at` (fecha
+de creacion) y `notes` vacio. Limpia `WEB!A2:L` y reescribe entero: idempotente
+y sin duplicados. Nunca toca `IMPORT` ni `Hoja1`. Si la pestana `WEB` no existe
+o la API falla, el cron lo reporta y la reserva web no se ve afectada
+(fail-soft, RF-08). Cubre las reservas web; las OTA viven solo en QloApps
+hasta que exista un espejo desde el PMS.
 
 ## Verificación
 
@@ -201,10 +216,13 @@ Variables de entorno: `GOOGLE_SA_KEY_FILE` (JSON local) o
    compartir ESA copia con la cuenta de servicio como Editor. Al convertir, los
    permisos no se heredan: hay que volver a compartir.
 4. Crear la pestaña `IMPORT` (no tocar `Hoja1`) y cargar la cabecera de 12
-   columnas. La `Hoja1` puede quedarse como está.
-5. Configurar `GOOGLE_SHEET_ID` y correr el dry-run:
-   `php scripts/excel-import-dryrun.php --google --rooms=...`.
-6. Windows/dev sin CA del sistema: `CURL_CA_BUNDLE=/ruta/cacert.pem`
+   columnas; crear también la pestaña `WEB` (el cron escribe su cabecera y las
+   filas). La `Hoja1` puede quedarse como está.
+5. Configurar `GOOGLE_SHEET_ID`, `EXCEL_ROOM_CODES` (los 20 `room_num` reales)
+   y correr el dry-run: `php scripts/excel-import-dryrun.php --google`.
+6. Encender `EXCEL_SYNC_ENABLED=1` y programar en Hostinger (cada 10 min):
+   `/usr/bin/php .../public_html/cron/excel-sync.php --google --apply`.
+7. Windows/dev sin CA del sistema: `CURL_CA_BUNDLE=/ruta/cacert.pem`
    (nunca desactivar la verificación TLS).
 
 La cuenta de servicio creada para las pruebas vive en un proyecto de Gemini del
@@ -219,4 +237,6 @@ dueño; para producción se recomienda un proyecto propio y rotar la clave.
   `qlo_htl_room_information.room_num` (no hace falta `RoomTypeRegistry`); el
   tipo de habitación sale de `id_product`. `211` se bloquea por no existir.
 - Mientras una reserva manual no se aplique a QloApps, no bloquea OTAs.
+- Espejo `WEB` implementado el 2026-12-10 (pendiente de desplegar): la pestaña
+  `WEB` debe crearse una vez; si falta, el cron falla solo en el espejo.
 - La pestaña `Hoja1` queda como está: el sistema no la parsea ni la modifica.
