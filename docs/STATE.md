@@ -54,11 +54,15 @@ heredado y hold liberado. Datos crudos y trazas:
   bloquear esa fila; no inventar el mapeo.
 - `qlo_htl_room_type.max_guests=2` en los 4 tipos: probablemente bajo para
   Triple/Familiar; confirmar con el dueño antes de vender 3+ huéspedes.
-- **Hold real de prueba (2026-12-09)**: `TEST-PROD-1` creó el hold en QloApps
-  (orden 1, habitación física 102 del tipo Doble — el webservice asigna la
-  primera libre del tipo), el sitio pasó a 11/12 Dobles en ese rango, y al
-  cancelar + `cron/cleanup.php` la habitación volvió a 12/12. La orden 1 quedó
-  «Cancelado» (referencia `LLMRGUZLW`); es la única orden en la BD.
+- **Holds reales de prueba (2026-12-09 y 2026-12-10)**: `TEST-PROD-1` creó el
+  hold en QloApps (orden 1, habitación física 102 del tipo Doble — el
+  webservice asigna la primera libre del tipo), el sitio pasó a 11/12 Dobles
+  en ese rango, y al cancelar + `cron/cleanup.php` la habitación volvió a
+  12/12 (orden 1 «Cancelado», referencia `LLMRGUZLW`). El 2026-12-10 un hold
+  público (cart 2, Doble Superior `2027-01-10→12`) verificó el fix del
+  calendario: `/api/rooms` y `/api/rooms/calendar` marcaron 11/12 en las dos
+  noches (antes el calendario mostraba 10) y el cron `cleanup` lo liberó a los
+  ~20 min (12/12). Las órdenes 1 y 2 son las únicas en la BD.
 
 ### Entorno y despliegue
 

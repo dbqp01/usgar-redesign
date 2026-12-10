@@ -64,9 +64,6 @@ Contrato y hallazgos en [`specs/excel-sync.spec.md`](specs/excel-sync.spec.md).
       [`specs/excel-sync.spec.md`](specs/excel-sync.spec.md).
 - [x] Mapeo verificado (2026-12-09): los 20 `room_num` reales coinciden con la
       hoja salvo **`211`**, que no existe en QloApps. El apply la bloquea.
-- [ ] Volver a probar un hold en producción para confirmar que
-      `/api/rooms/calendar` muestra 11/12 mientras está activo (los dos fixes
-      del PMS se desplegaron el 2026-12-10, commit `73c3a64`).
 - [ ] Agregar el espejo `WEB` (reservas del sitio) sin bloquear el flujo de reserva.
 
 ## Channel manager — pasos de activación
