@@ -1,6 +1,6 @@
 # STATE — Backend USGAR (estado actual)
 
-> **Última verificación: 2026-10-20 (flujo de pago), 2026-12-09 (catálogo y hold real de prueba) y 2026-12-10 (deploy de los fixes del PMS y activación de la sync de la hoja), contra producción.**
+> **Última verificación: 2026-10-20 (flujo de pago), 2026-12-09 (catálogo y hold real de prueba) y 2026-12-10 (deploy de los fixes del PMS, activación de la sync de la hoja y pared PLANING), contra producción.**
 > Este archivo describe **lo que el sistema es hoy**, no lo que se hizo. La
 > bitácora de sesiones (2026-08 → 2026-10) está en
 > [`docs/archive/state-log-2026-08-10.md`](archive/state-log-2026-08-10.md).
@@ -96,10 +96,13 @@ heredado y hold liberado. Datos crudos y trazas:
   de la cuenta de servicio en `hbuilds/config/` (fuera de `public_html`) y
   `GOOGLE_SA_KEY_FILE` / `GOOGLE_SHEET_ID` / `EXCEL_ROOM_CODES` /
   `EXCEL_SYNC_ENABLED=1` en hPanel.
-- Cron `*/10 * * * *`: apply de `IMPORT` + espejo `WEB`
-  (`cron/excel-sync.php --google --apply`). Primera corrida real (17:51):
-  `Filas: 0`, `Errores: 0`, `Aplicadas: 0`, `Espejo WEB: 0 reservas`; la
-  pestaña `WEB` quedó creada con la cabecera de 12 columnas.
+- Cron `*/10 * * * *`: apply de `IMPORT` + espejo `WEB` + pared `PLANING`
+  (`cron/excel-sync.php --google --apply`). Corrida real del 2026-12-10
+  18:53:46 tras el deploy `c9c7ad1`: `Espejo WEB: 0 web + 0 PMS.` y
+  `Planificación: 20 habitaciones x 60 días.`; la pestaña `PLANING` quedó
+  creada con cabecera y columna congeladas, 20 habitaciones y el formato por
+  canal. Primera corrida (17:51): `Filas: 0`, `Errores: 0`, `Aplicadas: 0`;
+  `WEB` creada con la cabecera de 12 columnas.
   `GET /api/health` → `healthy` / `database: online`; `GET /api/rooms` sin
   cambios. Detalle y contrato: [`specs/excel-sync.spec.md`](specs/excel-sync.spec.md).
 

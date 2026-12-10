@@ -1,6 +1,6 @@
 # Spec: Sincronización con la hoja de planificación («Excel como BD»)
 
-**Estado:** activo en producción desde 2026-12-10 (cron cada 10 min: apply + espejo WEB; `EXCEL_SYNC_ENABLED=1`)
+**Estado:** activo en producción desde 2026-12-10 (cron cada 10 min: apply + espejo WEB + pared PLANING; `EXCEL_SYNC_ENABLED=1`)
 **Código:** `app/Features/Panel/` (import/apply/mirror), `cron/excel-sync.php` (apply + espejo WEB) y `scripts/excel-import-dryrun.php` (solo dev)
 **Docs relacionadas:** [`PMS.md`](../PMS.md) §D · [`ARCHITECTURE.md`](../ARCHITECTURE.md) · [`ROADMAP.md`](../ROADMAP.md)
 
@@ -250,7 +250,7 @@ cron genera una pestaña `PLANING` con `SheetPlaningMirror`:
   Primera ejecución real (17:51): `Filas: 0`, `Errores: 0`, `Aplicadas: 0`,
   `Espejo WEB: 0 reservas`; la pestaña `WEB` quedó creada con la cabecera de 12
   columnas. `/api/health` (`healthy`, BD online) y `/api/rooms` sin cambios.
-- **Espejo PMS (2026-12-10, en el repo)**: `QloAppAdapter::listActiveBookings`
+- **Espejo PMS (2026-12-10, desplegado)**: `QloAppAdapter::listActiveBookings`
   (órdenes en estado pagado, una fila por `qlo_htl_booking_detail`, excluye
   `source USGAR-*`) + `SheetPmsMirror` (canal, habitación física y total
   convertido a USD). Tests `SheetPmsMirrorTest` (5 casos).
@@ -266,14 +266,18 @@ cron genera una pestaña `PLANING` con `SheetPlaningMirror`:
   convierte) y **no hereda sharing**; el equipo debe usar el enlace nuevo y no
   seguir editando el `.xlsx`. Transferir la propiedad al dueño es un paso
   manual pendiente (Share → Editor → Transferir propiedad).
-- **Pared PLANING (2026-12-10, en el repo)**: `SheetPlaningMirror` (builder
-  puro + requests de formato) + `listRooms`/`includeSiteOrders` en el puerto
-  PMS y el adapter. Tests `SheetPlaningMirrorTest` (5 casos: cabecera, texto
-  solo en la primera noche, recorte a la ventana, habitación desconocida,
-  formatos) y `QloAppAdapterSqlTest` (2 casos nuevos). Focalizado: 29 tests /
-  116 aserciones OK; PHPStan nivel 7 sin errores. **No verificado contra la
-  hoja real**: el `batchUpdate` de formatos se probó solo con requests
-  esperados; revisar la pestaña tras el primer deploy.
+- **Pared PLANING (2026-12-10)**: `SheetPlaningMirror` (builder puro +
+  requests de formato) + `listRooms`/`includeSiteOrders` en el puerto PMS y el
+  adapter. Tests `SheetPlaningMirrorTest` (5 casos: cabecera, texto solo en la
+  primera noche, recorte a la ventana, habitación desconocida, formatos) y
+  `QloAppAdapterSqlTest` (2 casos nuevos). Focalizado: 29 tests / 116
+  aserciones OK; PHPStan nivel 7 sin errores.
+- **Producción 2026-12-10 (pared PLANING)**: deploy `c9c7ad1` completado
+  18:48:56; corrida real del cron 18:53:46 →
+  `Espejo WEB: 0 web + 0 PMS.` / `Planificación: 20 habitaciones x 60 días.`
+  La pestaña `PLANING` existe con la cabecera congelada, la columna `ROOMS`
+  en gris, los 20 `room_num` reales (sin `211`) y las columnas de fecha
+  (`jue 10 dic` …); el `batchUpdate` de formatos se aplicó sin error.
 
 ## Puesta en marcha (runbook)
 
@@ -310,10 +314,9 @@ dueño; para producción se recomienda un proyecto propio y rotar la clave.
   `qlo_htl_room_information.room_num` (no hace falta `RoomTypeRegistry`); el
   tipo de habitación sale de `id_product`. `211` se bloquea por no existir.
 - Mientras una reserva manual no se aplique a QloApps, no bloquea OTAs.
-- Espejo `WEB` (reservas web y PMS/OTA) desplegado y activo el 2026-12-10: el
-  cron crea las pestañas si faltan (`ensureSheet`); un fallo del espejo o de la
-  pared no afecta al apply ni a la reserva. La pared `PLANING` viaja con el
-  próximo deploy.
+- Espejo `WEB` (reservas web y PMS/OTA) y pared `PLANING` desplegados y
+  activos el 2026-12-10: el cron crea las pestañas si faltan (`ensureSheet`);
+  un fallo del espejo o de la pared no afecta al apply ni a la reserva.
 - La pestaña `Hoja1` queda como está: el sistema no la parsea ni la modifica.
 - En la pared, las reservas del sitio se etiquetan según su orden en QloApps
   (`module=mercadopago` → Web). Una reserva web anterior a ese módulo puede
