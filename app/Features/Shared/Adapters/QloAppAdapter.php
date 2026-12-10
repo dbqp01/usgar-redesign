@@ -406,6 +406,13 @@ class QloAppAdapter implements PmsPortInterface {
                   AND bd.date_to > :range_from
                   AND bd.id_hotel = :id_hotel_booking
                   AND rt.id_hotel = :id_hotel
+                  -- El hold del webservice y el hold local son la MISMA reserva:
+                  -- igual que getAvailableRooms(), se cuenta solo por provisional.
+                  AND NOT EXISTS (
+                      SELECT 1 FROM provisional_bookings pb
+                      WHERE pb.cart_id = CAST(bd.id_order AS CHAR)
+                        AND (pb.status = 'paid' OR (pb.status = 'pending' AND pb.expires_at > NOW()))
+                  )
             ");
             $bookingsStmt->execute([
                 ':range_from' => date('Y-m-d 00:00:00', $fromTs),
@@ -1049,8 +1056,14 @@ XML;
         $released = $stmtCancelHold->rowCount();
 
         // Estado de orden "Cancelado" (PS_OS_CANCELED de la tienda).
+        // Mismo fallback a NULL que Configuration::get de PrestaShop: en
+        // instalaciones frescas la fila es global (id_shop_group/id_shop NULL).
         $stmtCancelState = $this->pdo->prepare(
-            "SELECT value FROM qlo_configuration WHERE name = 'PS_OS_CANCELED' AND id_shop_group = {$shopGroupId} AND id_shop = {$shopId} LIMIT 1"
+            "SELECT value FROM qlo_configuration
+             WHERE name = 'PS_OS_CANCELED'
+               AND (id_shop_group = {$shopGroupId} OR id_shop_group IS NULL)
+               AND (id_shop = {$shopId} OR id_shop IS NULL)
+             LIMIT 1"
         );
         $stmtCancelState->execute();
         $cancelledStateId = (int)$stmtCancelState->fetchColumn();
