@@ -93,7 +93,11 @@ final class W4PmsPortDouble implements PmsPortInterface {
         return [];
     }
 
-    public function listActiveBookings(string $fromDate): array {
+    public function listActiveBookings(string $fromDate, bool $includeSiteOrders = false): array {
+        return [];
+    }
+
+    public function listRooms(int $idHotel = 1): array {
         return [];
     }
 

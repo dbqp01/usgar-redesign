@@ -48,16 +48,19 @@ final class SheetPmsMirror {
     }
 
     /** @param array<string, mixed> $order */
-    private static function channel(array $order): string {
+    public static function channel(array $order): string {
         $module = strtolower(trim((string)($order['module'] ?? '')));
         $haystack = $module . ' ' . strtolower(trim((string)($order['payment'] ?? '')));
+        if (str_contains($haystack, 'mercadopago')) {
+            return 'web';
+        }
         if (str_contains($haystack, 'booking')) {
             return 'booking';
         }
         if (str_contains($haystack, 'expedia')) {
             return 'expedia';
         }
-        if ($module === '' || $module === 'free') {
+        if ($module === '' || $module === 'free' || $module === 'excel') {
             return 'direct';
         }
         return 'other';

@@ -90,6 +90,40 @@ final class QloAppAdapterSqlTest extends TestCase {
         self::assertSame(700.0, $rows[0]['room_total_pen']);
     }
 
+    public function testListActiveBookingsWithSiteOrdersKeepsEveryPaidOrder(): void {
+        $pdo = new FakePdoForSqlTest();
+        $pdo->fetchAllQueue = [];
+
+        $adapter = new QloAppAdapter($pdo);
+        $adapter->listActiveBookings('2026-12-10', true);
+
+        $sql = implode("\n", $pdo->preparedQueries);
+        self::assertStringContainsString('os.paid = 1', $sql);
+        self::assertStringNotContainsString('USGAR-%', $sql);
+        self::assertStringNotContainsString('FROM provisional_bookings pb', $sql);
+    }
+
+    public function testListRoomsMapsPhysicalRooms(): void {
+        $pdo = new FakePdoForSqlTest();
+        $pdo->fetchAllQueue = [[
+            'room_num' => '101', 'room_name' => 'Doble',
+        ], [
+            'room_num' => 'KILLA', 'room_name' => 'Suite',
+        ]];
+
+        $adapter = new QloAppAdapter($pdo);
+        $rooms = $adapter->listRooms();
+
+        $sql = implode("\n", $pdo->preparedQueries);
+        self::assertStringContainsString('FROM qlo_htl_room_information ri', $sql);
+        self::assertStringContainsString('ri.id_hotel = ?', $sql);
+        self::assertSame([1], $pdo->executedParams[0]);
+        self::assertSame([
+            ['room_num' => '101', 'room_name' => 'Doble'],
+            ['room_num' => 'KILLA', 'room_name' => 'Suite'],
+        ], $rooms);
+    }
+
     public function testPanelChannelIsCarriedByExistingConfirmOrderArguments(): void {
         $pdo = new FakePdoForSqlTest();
         $pdo->fetchQueue = [[

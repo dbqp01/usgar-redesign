@@ -23,6 +23,7 @@ use App\Core\Config;
 use App\Core\Database;
 use App\Features\Booking\Domain\ProvisionalBookingRepository;
 use App\Features\Panel\Domain\ProvisionalManualHoldStore;
+use App\Features\Panel\Domain\SheetPlaningMirror;
 use App\Features\Panel\Domain\SheetPmsMirror;
 use App\Features\Panel\Domain\SheetReservationApplier;
 use App\Features\Panel\Domain\SheetReservationRepository;
@@ -123,6 +124,7 @@ foreach ($raw as $r) {
 
 try {
     $pdo = Database::getInstance()->getConnection();
+    $today = (string)$pdo->query('SELECT CURDATE()')->fetchColumn();
     $qlo = new QloAppAdapter($pdo);
     $applier = new SheetReservationApplier(
         new SheetReservationRepository($pdo),
@@ -188,7 +190,6 @@ if ($sheets !== null) {
         // Reservas que viven solo en el PMS (OTAs y altas manuales): una fila
         // por linea de reserva. Si el PMS falla, la excepcion cae en el catch
         // y la hoja no se reescribe a medias.
-        $today = (string)$pdo->query('SELECT CURDATE()')->fetchColumn();
         $pmsRows = SheetPmsMirror::buildRows($qlo->listActiveBookings($today));
         $mirrorRows = array_merge($webRows, $pmsRows);
         $sheets->ensureSheet('WEB');
@@ -198,6 +199,26 @@ if ($sheets !== null) {
     } catch (Throwable $e) {
         $mirrorFailed = true;
         fwrite(STDERR, 'Espejo WEB fallo (no afecta a las reservas): ' . $e->getMessage() . "\n");
+    }
+
+    // Planificacion: la pared del dueno (habitaciones x dias) con todas las
+    // reservas pagadas del PMS, incluidas las del sitio (necesita la
+    // habitacion fisica). Se reescribe entera: idempotente.
+    try {
+        $planing = SheetPlaningMirror::build(
+            $qlo->listRooms(),
+            $qlo->listActiveBookings($today, true),
+            $today,
+            60
+        );
+        $planingSheetId = $sheets->ensureSheet('PLANING');
+        $sheets->clearValues('PLANING');
+        $sheets->updateValues('PLANING!A1', $planing['rows']);
+        $sheets->batchUpdate(SheetPlaningMirror::formatRequests($planingSheetId, $planing));
+        echo 'Planificación: ' . (count($planing['rows']) - 1) . " habitaciones x {$planing['days']} días.\n";
+    } catch (Throwable $e) {
+        $mirrorFailed = true;
+        fwrite(STDERR, 'Planificación fallo (no afecta a las reservas): ' . $e->getMessage() . "\n");
     }
 }
 

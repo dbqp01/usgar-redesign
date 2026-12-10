@@ -559,11 +559,19 @@ class QloAppAdapter implements PmsPortInterface {
      * ordenes que crea el sitio (source USGAR-* / modulos mercadopago y excel)
      * porque ya llegan al espejo desde provisional_bookings.
      */
-    public function listActiveBookings(string $fromDate): array {
+    public function listActiveBookings(string $fromDate, bool $includeSiteOrders = false): array {
         if (!$this->pdo) {
             throw new PmsUnavailableException('PMS database is offline.');
         }
         $langId = self::LANG_ID;
+        $excludeSite = $includeSiteOrders ? '' : "
+                  AND (o.source IS NULL OR o.source NOT LIKE 'USGAR-%')
+                  AND (o.module IS NULL OR o.module NOT IN ('mercadopago', 'excel'))
+                  AND NOT EXISTS (
+                      SELECT 1 FROM provisional_bookings pb
+                      WHERE (pb.cart_id = o.source OR CONCAT('USGAR-', pb.cart_id) = o.source)
+                        AND pb.status IN ('paid', 'pending')
+                  )";
         try {
             $stmt = $this->pdo->prepare("
                 SELECT bd.id_order, bd.id AS id_detail, o.reference, o.module, o.payment,
@@ -581,14 +589,7 @@ class QloAppAdapter implements PmsPortInterface {
                 LEFT JOIN qlo_product_lang pl ON pl.id_product = bd.id_product AND pl.id_lang = {$langId}
                 WHERE bd.is_cancelled = 0 AND bd.is_refunded = 0
                   AND bd.date_to >= :from_date
-                  AND o.valid = 1
-                  AND (o.source IS NULL OR o.source NOT LIKE 'USGAR-%')
-                  AND (o.module IS NULL OR o.module NOT IN ('mercadopago', 'excel'))
-                  AND NOT EXISTS (
-                      SELECT 1 FROM provisional_bookings pb
-                      WHERE (pb.cart_id = o.source OR CONCAT('USGAR-', pb.cart_id) = o.source)
-                        AND pb.status IN ('paid', 'pending')
-                  )
+                  AND o.valid = 1{$excludeSite}
                 ORDER BY bd.date_from ASC, bd.id_order ASC
                 LIMIT 500
             ");
@@ -615,6 +616,37 @@ class QloAppAdapter implements PmsPortInterface {
             'room_total_pen' => (float)($row['room_total_pen'] ?? 0),
             'conversion_rate' => (float)($row['conversion_rate'] ?? 0),
             'created_at' => (string)($row['created_at'] ?? ''),
+        ], $raw);
+    }
+
+    /**
+     * Habitaciones fisicas del hotel, en el orden en que el dueno las ve en su
+     * planificacion (101..303 y luego los nombres).
+     */
+    public function listRooms(int $idHotel = 1): array {
+        if (!$this->pdo) {
+            throw new PmsUnavailableException('PMS database is offline.');
+        }
+        $langId = self::LANG_ID;
+        try {
+            $stmt = $this->pdo->prepare("
+                SELECT ri.room_num, pl.name AS room_name
+                FROM qlo_htl_room_information ri
+                LEFT JOIN qlo_product_lang pl ON pl.id_product = ri.id_product AND pl.id_lang = {$langId}
+                WHERE ri.id_hotel = ?
+                ORDER BY LENGTH(ri.room_num), ri.room_num
+            ");
+            $stmt->execute([$idHotel]);
+            /** @var list<array<string, mixed>> $raw */
+            $raw = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            Logger::error('QloAppAdapter: Error leyendo habitaciones del PMS: ' . $e->getMessage());
+            throw new PmsUnavailableException('PMS rooms query failed.', 0, $e);
+        }
+
+        return array_map(static fn(array $row): array => [
+            'room_num' => (string)($row['room_num'] ?? ''),
+            'room_name' => (string)($row['room_name'] ?? ''),
         ], $raw);
     }
 

@@ -63,7 +63,7 @@ en una segunda fuente de verdad y sin riesgo de sobreventa.
 - **RF-08** CUANDO se cree una reserva web/OTA, EL SISTEMA DEBE agregarla a la
   pestaña `WEB`; un fallo de la hoja NUNCA debe bloquear la reserva.
 - **RF-09** EL SISTEMA NUNCA DEBE escribir en `Hoja1` ni en ninguna pestaña que
-  no sea `WEB`.
+  no gestione él mismo (`WEB` y `PLANING`).
 - **RF-10** La sincronización DEBE estar apagada por defecto
   (`EXCEL_SYNC_ENABLED=0`) y poder detenerse sin desplegar código.
 - **RF-11** SIEMPRE las credenciales de Google DEBEN vivir en variables de
@@ -71,6 +71,11 @@ en una segunda fuente de verdad y sin riesgo de sobreventa.
 - **RF-14** CUANDO exista una reserva pagada en QloApps no creada por el sitio
   ni por el apply, EL SISTEMA DEBE incluirla en `WEB` con su canal, sin
   duplicar las reservas del sitio.
+- **RF-15** EL SISTEMA DEBE mantener una pestaña `PLANING` con el mismo
+  lenguaje visual que la `Hoja1` del dueño (habitaciones en filas, días en
+  columnas, reserva como banda de color por canal), reescrita entera en cada
+  corrida sobre una ventana de 60 días desde hoy; es de solo lectura para las
+  personas y nunca alimenta el apply.
 
 ## Requisitos no funcionales
 
@@ -156,6 +161,28 @@ aparece hasta que su orden pase a pagada; el total se aproxima con la moneda y
 la tasa que grabo la orden. Las reservas OTA reales existiran recien cuando el
 Channel Manager este activo (`docs/PMS.md` §D).
 
+## Pared de planificación PLANING (v1.2)
+
+Para que el dueño lea la hoja como su `Hoja1` y no como una tabla plana, el
+cron genera una pestaña `PLANING` con `SheetPlaningMirror`:
+
+- **Filas:** las habitaciones físicas de QloApps (`listRooms`:
+  `qlo_htl_room_information`, orden natural) con etiqueta `101 · Doble`.
+- **Columnas:** 60 días desde hoy, cabecera `jue 10 dic`; la primera columna
+  (`ROOMS`) queda congelada junto con la cabecera.
+- **Celdas:** cada reserva pagada (incluidas las del sitio, vía
+  `listActiveBookings($today, includeSiteOrders: true)`, porque necesita la
+  habitación física) escribe `huésped xN · Canal` en su primera noche y pinta
+  la banda de color sobre todas sus noches; el día de checkout no ocupa noche.
+  Las estancias que cruzan la ventana se recortan a ella.
+- **Colores por canal** (pastel, como la Hoja1): web azul claro, booking azul,
+  expedia ámbar, directo lila, OTA rojo suave.
+- **Idempotencia:** cada corrida limpia y reescribe la pestaña entera y
+  reaplica los formatos (`batchUpdate`: grilla blanca con bordes, cabecera y
+  columna `ROOMS` en gris, anchos de columna). Un fallo del PMS o de la API no
+  deja una pared a medias: se reporta y no se publica.
+- `Hoja1` sigue intacta: el sistema no la lee ni la modifica (RF-09).
+
 ## Verificación
 
 - Implementado `app/Features/Panel/Domain/ReservationSheetImport.php` (validación
@@ -239,6 +266,14 @@ Channel Manager este activo (`docs/PMS.md` §D).
   convierte) y **no hereda sharing**; el equipo debe usar el enlace nuevo y no
   seguir editando el `.xlsx`. Transferir la propiedad al dueño es un paso
   manual pendiente (Share → Editor → Transferir propiedad).
+- **Pared PLANING (2026-12-10, en el repo)**: `SheetPlaningMirror` (builder
+  puro + requests de formato) + `listRooms`/`includeSiteOrders` en el puerto
+  PMS y el adapter. Tests `SheetPlaningMirrorTest` (5 casos: cabecera, texto
+  solo en la primera noche, recorte a la ventana, habitación desconocida,
+  formatos) y `QloAppAdapterSqlTest` (2 casos nuevos). Focalizado: 29 tests /
+  116 aserciones OK; PHPStan nivel 7 sin errores. **No verificado contra la
+  hoja real**: el `batchUpdate` de formatos se probó solo con requests
+  esperados; revisar la pestaña tras el primer deploy.
 
 ## Puesta en marcha (runbook)
 
@@ -275,8 +310,11 @@ dueño; para producción se recomienda un proyecto propio y rotar la clave.
   `qlo_htl_room_information.room_num` (no hace falta `RoomTypeRegistry`); el
   tipo de habitación sale de `id_product`. `211` se bloquea por no existir.
 - Mientras una reserva manual no se aplique a QloApps, no bloquea OTAs.
-- Espejo `WEB` (reservas web) desplegado y activo el 2026-12-10: el cron crea
-  la pestaña si falta (`ensureSheet`); un fallo del espejo no afecta al apply ni
-  a la reserva. El espejo de reservas PMS/OTA está en el repo y viaja con el
+- Espejo `WEB` (reservas web y PMS/OTA) desplegado y activo el 2026-12-10: el
+  cron crea las pestañas si faltan (`ensureSheet`); un fallo del espejo o de la
+  pared no afecta al apply ni a la reserva. La pared `PLANING` viaja con el
   próximo deploy.
 - La pestaña `Hoja1` queda como está: el sistema no la parsea ni la modifica.
+- En la pared, las reservas del sitio se etiquetan según su orden en QloApps
+  (`module=mercadopago` → Web). Una reserva web anterior a ese módulo puede
+  caer en `Directo`; se pinta igual, solo cambia la etiqueta.

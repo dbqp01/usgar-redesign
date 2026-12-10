@@ -85,26 +85,60 @@ final class GoogleSheetsAdapter implements SheetReaderPortInterface {
         ]);
     }
 
-    /** Crea la pestana si no existe (batchUpdate addSheet); idempotente. */
-    public function ensureSheet(string $title): void {
-        $metaUrl = self::API_BASE . rawurlencode($this->spreadsheetId) . '?fields=sheets.properties.title';
-        $json = $this->request('GET', $metaUrl, null, ['Authorization: Bearer ' . $this->token()]);
-        $data = json_decode($json, true);
-        $sheets = is_array($data) && is_array($data['sheets'] ?? null) ? $data['sheets'] : [];
-        foreach ($sheets as $sheet) {
-            $name = is_array($sheet) ? ($sheet['properties']['title'] ?? '') : '';
-            if ($name === $title) {
-                return;
+    /**
+     * Crea la pestana si no existe (batchUpdate addSheet); idempotente.
+     * Devuelve su sheetId numerico, que los formatos necesitan.
+     */
+    public function ensureSheet(string $title): int {
+        $metaUrl = self::API_BASE . rawurlencode($this->spreadsheetId) . '?fields=sheets.properties(title,sheetId)';
+        foreach ($this->sheetProperties($metaUrl) as $properties) {
+            if (($properties['title'] ?? '') === $title) {
+                return (int)($properties['sheetId'] ?? 0);
             }
         }
         $body = json_encode(
             ['requests' => [['addSheet' => ['properties' => ['title' => $title]]]]],
             JSON_THROW_ON_ERROR
         );
+        $response = $this->request('POST', self::API_BASE . rawurlencode($this->spreadsheetId) . ':batchUpdate', $body, [
+            'Authorization: Bearer ' . $this->token(),
+            'Content-Type: application/json',
+        ]);
+        $data = json_decode($response, true);
+        $created = $data['replies'][0]['addSheet']['properties']['sheetId'] ?? null;
+        if (is_int($created)) {
+            return $created;
+        }
+        foreach ($this->sheetProperties($metaUrl) as $properties) {
+            if (($properties['title'] ?? '') === $title) {
+                return (int)($properties['sheetId'] ?? 0);
+            }
+        }
+        throw new SheetSyncException("Google Sheets: no se pudo crear la pestana {$title}");
+    }
+
+    /**
+     * Ejecuta requests del API (formatos, propiedades de hoja, dimensiones).
+     *
+     * @param list<array<string, mixed>> $requests
+     */
+    public function batchUpdate(array $requests): void {
+        $body = json_encode(['requests' => $requests], JSON_THROW_ON_ERROR);
         $this->request('POST', self::API_BASE . rawurlencode($this->spreadsheetId) . ':batchUpdate', $body, [
             'Authorization: Bearer ' . $this->token(),
             'Content-Type: application/json',
         ]);
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function sheetProperties(string $metaUrl): array {
+        $json = $this->request('GET', $metaUrl, null, ['Authorization: Bearer ' . $this->token()]);
+        $data = json_decode($json, true);
+        $sheets = is_array($data) && is_array($data['sheets'] ?? null) ? $data['sheets'] : [];
+        return array_values(array_map(
+            static fn(mixed $sheet): array => is_array($sheet) && is_array($sheet['properties'] ?? null) ? $sheet['properties'] : [],
+            $sheets
+        ));
     }
 
     /** Limpia un rango (valores, sin formatos). Necesario antes de reescribir el espejo WEB. */
