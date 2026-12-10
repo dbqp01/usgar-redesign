@@ -472,25 +472,7 @@ class ProvisionalBookingRepository {
      * 0 filas. Targets no declarados -> fail-closed (false + log).
      */
     public function updateStatus(string $cartId, string $status): bool {
-        $transient = "'" . implode("','", [
-            BookingStatus::Pending->value,
-            BookingStatus::ManualReview->value,
-            BookingStatus::FraudReview->value,
-        ]) . "'";
-
-        $guards = [
-            BookingStatus::Paid->value        => "status IN ({$transient})",
-            BookingStatus::FraudReview->value => "status IN ({$transient})",
-            BookingStatus::ManualReview->value => "status IN ({$transient})",
-            BookingStatus::ExpiredPaid->value => "status IN ('" . BookingStatus::Expired->value . "')",
-            // Pago final-rechazado/cancelado: desde pending
-            // (caso normal) y desde expired (el pago tardo mas que el TTL del
-            // hold y el cron ya lo marco — la UI debe mostrar "rechazado", no
-            // "expirado"; failed es terminal, sin dinero ni inventario).
-            // NUNCA desde paid/expired_paid (dinero capturado) ni desde
-            // manual/fraud review (los resuelve RetryManualReviewAction).
-            BookingStatus::Failed->value      => "status IN ('" . BookingStatus::Pending->value . "','" . BookingStatus::Expired->value . "')",
-        ];
+        $guards = $this->statusTransitionGuards();
 
         if (!isset($guards[$status])) {
             Logger::error("ProvisionalBookingRepository::updateStatus: transicion hacia '{$status}' no declarada (fail-closed).");
@@ -533,23 +515,40 @@ class ProvisionalBookingRepository {
     }
 
     /**
-     * Applies a reconciliation transition only while this worker still owns
-     * the lease. The token condition fences a worker whose external lookup
-     * outlived its lease and was reclaimed by another worker.
+     * Guards WHERE de cada transicion valida. La fuente es unica para el
+     * update simple y el que exige lease de reconciliacion.
+     *
+     * @return array<string, string>
      */
-    public function updateStatusWithReconcileClaim(string $cartId, string $status, string $claimToken): bool {
+    private function statusTransitionGuards(): array {
         $transient = "'" . implode("','", [
             BookingStatus::Pending->value,
             BookingStatus::ManualReview->value,
             BookingStatus::FraudReview->value,
         ]) . "'";
-        $guards = [
+
+        return [
             BookingStatus::Paid->value        => "status IN ({$transient})",
             BookingStatus::FraudReview->value => "status IN ({$transient})",
             BookingStatus::ManualReview->value => "status IN ({$transient})",
             BookingStatus::ExpiredPaid->value => "status IN ('" . BookingStatus::Expired->value . "')",
+            // Pago final-rechazado/cancelado: desde pending
+            // (caso normal) y desde expired (el pago tardo mas que el TTL del
+            // hold y el cron ya lo marco — la UI debe mostrar "rechazado", no
+            // "expirado"; failed es terminal, sin dinero ni inventario).
+            // NUNCA desde paid/expired_paid (dinero capturado) ni desde
+            // manual/fraud review (los resuelve RetryManualReviewAction).
             BookingStatus::Failed->value      => "status IN ('" . BookingStatus::Pending->value . "','" . BookingStatus::Expired->value . "')",
         ];
+    }
+
+    /**
+     * Applies a reconciliation transition only while this worker still owns
+     * the lease. The token condition fences a worker whose external lookup
+     * outlived its lease and was reclaimed by another worker.
+     */
+    public function updateStatusWithReconcileClaim(string $cartId, string $status, string $claimToken): bool {
+        $guards = $this->statusTransitionGuards();
         if ($claimToken === '' || !isset($guards[$status])) {
             return false;
         }

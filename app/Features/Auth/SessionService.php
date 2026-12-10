@@ -136,9 +136,9 @@ class SessionService {
      * @throws \App\Core\HttpException
      */
     public static function assertCsrf(Request $request): void {
-        $cookie = $_COOKIE[self::CSRF_COOKIE] ?? '';
-        $header = $request->getHeader('x-csrf-token') ?? '';
-        if ($cookie === '' || !hash_equals($cookie, $header)) {
+        $cookie = (string)($_COOKIE[self::CSRF_COOKIE] ?? '');
+        $header = (string)($request->getHeader('x-csrf-token') ?? '');
+        if ($cookie === '' || $header === '' || !hash_equals($cookie, $header)) {
             throw \App\Core\HttpException::forbidden('CSRF token mismatch.');
         }
     }
