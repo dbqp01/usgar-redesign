@@ -87,7 +87,7 @@ class Request {
      * ID de correlacion de la peticion (P2-6): respeta el header
      * x-request-id entrante si existe (patron generate-if-missing,
      * http.dev/x-request-id) o genera uno CSPRNG. El middleware
-     * Middleware::requestId() lo refleja en la respuesta y los logs.
+     * Router::dispatch() lo refleja en la respuesta y los logs.
      */
     public function getRequestId(): string {
         if ($this->requestId === null) {

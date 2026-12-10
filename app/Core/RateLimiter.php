@@ -64,9 +64,7 @@ class RateLimiter {
      * @param int    $timeWindowSeconds Ventana de tiempo en segundos
      * @return bool True si la peticion esta permitida, False si esta limitada
      */
-    public static function check(string $ip, ?int $maxRequests = null, ?int $timeWindowSeconds = null): bool {
-        $maxRequests = $maxRequests ?? (int)(Config::get('RATE_LIMIT_MAX_REQUESTS', '5') ?? '5');
-        $timeWindowSeconds = $timeWindowSeconds ?? (int)(Config::get('RATE_LIMIT_WINDOW_SECONDS', '600') ?? '600');
+    public static function check(string $ip, int $maxRequests, int $timeWindowSeconds): bool {
         self::init($timeWindowSeconds);
 
         // SHA-256 para resistencia a colisiones (md5 es insuficiente)

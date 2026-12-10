@@ -67,7 +67,7 @@ Permitir al huésped reservar 1–3 habitaciones en 3 pasos (fechas → asignaci
 ## Verificación
 - TS (vitest): `npx vitest run` — `tests/Unit/wizardStore.test.ts`, `roomAllocator.test.ts`, `allocator-display.test.ts`, `calendar.test.ts`, `holdCountdown.test.ts`.
 - PHP (phpunit): `npm run test:php` (=`php scripts/run-exhaustive-tests.php`) o `composer test` — `tests/Unit/Core/PriceCalculatorTest.php`, `tests/Unit/Core/ConfigHoldTtlTest.php`, `tests/Unit/Features/Booking/Domain/ProvisionalBookingRepositoryTest.php`, `ProvisionalBookingConcurrencyTest.php`, `CurrencyPlumbingTest.php`, `tests/Unit/Features/Booking/Domain/Listeners/ConfirmQloAppsOrderListenerTest.php`, `tests/Unit/Features/Shared/Adapters/QloAppAdapterPmsNameTest.php`, `tests/Unit/Features/Cron/ProcessOutboxActionTest.php`.
-- Contrato end-to-end: `php tests/api-harness.php`; E2E usuario: `npx playwright test`.
+- Contrato end-to-end: `php tests/user-flow.php`; E2E usuario: `npx playwright test`.
 
 ## Desviaciones conocidas
 - `roomAllocator` trata la disponibilidad como válida para todo el rango; la validación día a día es responsabilidad del caller (`BookingCalendarStep`, contrato documentado en el propio archivo).

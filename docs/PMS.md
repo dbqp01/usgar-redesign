@@ -533,13 +533,13 @@ Contrato verificado contra la colección pública de Webkul "Qlo Channel Manager
 
 ## Estado (entrega 2026-08-07)
 
-- ✅ Folder A probablemente **funcional ya** (el webservice está en uso por `QloAppAdapter` — `api-harness` crea carts reales). Falta solo pegar `ws_key` en el entorno.
+- ✅ Folder A probablemente **funcional ya** (el webservice está en uso por `QloAppAdapter`; `user-flow` crea carts reales). Falta solo pegar `ws_key` en el entorno.
 - ⏸️ Folder B **bloqueado por pago** (suscripción CM rechazada): las credenciales `cm_api_key` se generan al activar el plan. El runbook de la Sección D de este documento tiene la activación paso a paso.
 
 ## Verificación local (alternativa a Postman)
 
 El repo ya prueba los mismos contratos sin Postman:
-- `php tests/api-harness.php` — contrato de booking del sitio (requiere servidor dev en :8000).
+- `php tests/user-flow.php` — contrato de booking del sitio (arranca su propio servidor).
 - `php scripts/run-exhaustive-tests.php` — suite exhaustiva (incluye asserts del port del channel manager).
 
 ---

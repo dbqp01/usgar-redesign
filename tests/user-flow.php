@@ -4,8 +4,8 @@ declare(strict_types=1);
 /**
  * tests/user-flow.php — Flujo COMPLETO del usuario: buen usuario + mal usuario.
  *
- * Reemplaza funcionalmente a tests/pentest.php y tests/api-harness.php (ambos
- * con fechas hardcodeadas que quedan obsoletas). Fechas SIEMPRE dinámicas.
+ * Sustituye a los harness legacy pentest.php y api-harness.php (eliminados por
+ * sus fechas hardcodeadas). Fechas SIEMPRE dinámicas.
  *
  * Buen usuario (flujo transaccional real):
  *   health → rooms (disponibilidad) → booking (hold) → extend-hold →

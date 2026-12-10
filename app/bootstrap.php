@@ -71,12 +71,3 @@ if ($dbConnection !== null) {
     $eventDispatcher->subscribe('booking.paid', new ConfirmQloAppsOrderListener($container->get(PmsPortInterface::class)));
 }
 $eventDispatcher->subscribe('booking.paid', new SendBookingConfirmationEmailListener($container->get(MailerPortInterface::class), $dbConnection));
-
-/**
- * Acceso global al container.
- *
- * @return Container
- */
-function app(): Container {
-    return Container::getInstance();
-}

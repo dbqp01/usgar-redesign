@@ -64,7 +64,7 @@ Endpoints completos (in/out) → [API.md](../API.md). Resumen:
 
 - Unit: `tests/Unit/Features/Auth/SessionServiceTest.php` (tokens, cookies, CSRF) y `tests/Unit/Features/Panel/ExportAvailabilityActionTest.php` (export CSV/XLSX) → `composer test:unit` o `npm run test:php`.
 - Suite completa backend: `npm run test:php` (`php scripts/run-exhaustive-tests.php`).
-- Contrato API del flujo reserva/login: `php tests/api-harness.php`.
+- Contrato API del flujo reserva/login: `php tests/user-flow.php`.
 - E2E (login/book): `npx playwright test` (tests/e2e/).
 
 ## Desviaciones conocidas / TODO

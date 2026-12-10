@@ -13,6 +13,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 require_once __DIR__ . '/../app/bootstrap.php';
 
+use App\Core\Container;
 use App\Core\Database;
 use App\Features\Booking\Domain\ProvisionalBookingRepository;
 use App\Features\Shared\Ports\PmsPortInterface;
@@ -26,6 +27,6 @@ if ($pdo === null) {
 $repo = new ProvisionalBookingRepository($pdo);
 $cleaned = $repo->cleanExpiredCarts();
 // Los holds caducados siguen bloqueando la habitacion en QloApps: se liberan.
-$released = app()->get(PmsPortInterface::class)->releaseStaleWebserviceHolds();
+$released = Container::getInstance()->get(PmsPortInterface::class)->releaseStaleWebserviceHolds();
 echo "Cleanup completado: {$cleaned} holds expirados marcados y {$released} reservas liberadas en el PMS.\n";
 exit(0);

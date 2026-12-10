@@ -119,7 +119,7 @@ class Response {
         self::json(['success' => true] + $data, $statusCode);
     }
 
-    private static function codeForStatus(int $statusCode): string {
+    public static function codeForStatus(int $statusCode): string {
         return match ($statusCode) {
             400 => 'BAD_REQUEST',
             401 => 'UNAUTHORIZED',
@@ -157,23 +157,8 @@ class Response {
     }
 
     /** @param array<string, mixed> $details */
-    public static function forbidden(string $message = 'Forbidden', array $details = []): void {
-        self::error($message, 403, 'FORBIDDEN', $details);
-    }
-
-    /** @param array<string, mixed> $details */
     public static function notFound(string $message = 'Not Found', array $details = []): void {
         self::error($message, 404, 'NOT_FOUND', $details);
-    }
-
-    /** @param array<string, mixed> $details */
-    public static function tooManyRequests(string $message = 'Too Many Requests', array $details = []): void {
-        self::error($message, 429, 'TOO_MANY_REQUESTS', $details);
-    }
-
-    /** @param array<string, mixed> $details */
-    public static function internal(string $message = 'Internal Server Error', array $details = []): void {
-        self::error($message, 500, 'INTERNAL_ERROR', $details);
     }
 
     /**

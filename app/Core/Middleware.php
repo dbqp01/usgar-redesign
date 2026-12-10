@@ -123,9 +123,9 @@ class Middleware {
      * Middleware de Rate Limiting por IP.
      * Los limites se leen de Config (RATE_LIMIT_MAX_REQUESTS / RATE_LIMIT_WINDOW_SECONDS).
      */
-    public static function rateLimit(?int $maxRequests = null, ?int $windowSeconds = null): callable {
-        $maxRequests = $maxRequests ?? (int)(Config::get('RATE_LIMIT_MAX_REQUESTS', '60') ?? '60');
-        $windowSeconds = $windowSeconds ?? (int)(Config::get('RATE_LIMIT_WINDOW_SECONDS', '600') ?? '600');
+    public static function rateLimit(): callable {
+        $maxRequests = (int)(Config::get('RATE_LIMIT_MAX_REQUESTS', '300') ?? '300');
+        $windowSeconds = (int)(Config::get('RATE_LIMIT_WINDOW_SECONDS', '600') ?? '600');
         return static function (Request $request) use ($maxRequests, $windowSeconds): void {
             // CORS preflight must remain side-effect free; it does not represent
             // an application request and must not consume the global budget.
@@ -167,22 +167,11 @@ class Middleware {
             // Las dos copias se comparan en `npm run audit:content` (error
             // CSP-DRIFT) para que no se separen sin que nadie lo note. La
             // allowlist se dedujo de lo que el sitio carga de verdad (MercadoPago
-            // en /book/, tiles de Carto en el mapa, fuentes self-hosted).
-            header("Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://sdk.mercadopago.com https://*.mercadopago.com https://http2.mlstatic.com https://*.mlstatic.com https://unpkg.com https://www.mercadolibre.com https://*.mercadolibre.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://http2.mlstatic.com https://*.mlstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.basemaps.cartocdn.com https://*.tile.openstreetmap.org https://*.mlstatic.com https://*.mercadopago.com https://*.mercadolibre.com https://*.mercadolivre.com; connect-src 'self' https://api.mercadopago.com https://*.mercadopago.com https://events.mercadopago.com https://*.mercadolibre.com https://*.mlstatic.com https://cms.usgarhoteles.com; frame-src 'self' https://www.mercadopago.com https://*.mercadopago.com https://*.mercadolibre.com https://*.mercadolibre.com.pe https://*.mercadopago.com.pe;");
+            // en /book/, tiles de OpenStreetMap en el mapa, fuentes self-hosted).
+            header("Content-Security-Policy: default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://sdk.mercadopago.com https://*.mercadopago.com https://http2.mlstatic.com https://*.mlstatic.com https://unpkg.com https://www.mercadolibre.com https://*.mercadolibre.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com https://http2.mlstatic.com https://*.mlstatic.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.mlstatic.com https://*.mercadopago.com https://*.mercadolibre.com https://*.mercadolivre.com; connect-src 'self' https://api.mercadopago.com https://*.mercadopago.com https://events.mercadopago.com https://*.mercadolibre.com https://*.mlstatic.com https://cms.usgarhoteles.com; frame-src 'self' https://www.mercadopago.com https://*.mercadopago.com https://*.mercadolibre.com https://*.mercadolibre.com.pe https://*.mercadopago.com.pe;");
             header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
             header('Strict-Transport-Security: max-age=31536000; includeSubDomains; preload');
         };
     }
 
-    /**
-     * Middleware de correlacion de peticiones: refleja en
-     * la respuesta el header x-request-id entrante o uno generado (patron
-     * generate-if-missing, http.dev/x-request-id). El valor queda disponible
-     * via Request::getRequestId() para logs y errores.
-     */
-    public static function requestId(): callable {
-        return static function (Request $request): void {
-            header('X-Request-ID: ' . $request->getRequestId());
-        };
-    }
 }

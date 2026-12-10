@@ -26,7 +26,7 @@ class Router {
      * @param array{0: class-string, 1: string}|string $handler Array [Clase, Metodo] o Nombre de Clase Invocable
      */
     public function get(string $path, array|string $handler): void {
-        $this->routes['GET'][$this->normalizePath($path)] = $handler;
+        $this->routes['GET'][self::normalizePath($path)] = $handler;
     }
 
     /**
@@ -36,7 +36,7 @@ class Router {
      * @param array{0: class-string, 1: string}|string $handler Array [Clase, Metodo] o Nombre de Clase Invocable
      */
     public function post(string $path, array|string $handler): void {
-        $this->routes['POST'][$this->normalizePath($path)] = $handler;
+        $this->routes['POST'][self::normalizePath($path)] = $handler;
     }
 
     /**
@@ -46,7 +46,7 @@ class Router {
      * @param array{0: class-string, 1: string}|string $handler Array [Clase, Metodo] o Nombre de Clase Invocable
      */
     public function delete(string $path, array|string $handler): void {
-        $this->routes['DELETE'][$this->normalizePath($path)] = $handler;
+        $this->routes['DELETE'][self::normalizePath($path)] = $handler;
     }
 
     /**
@@ -54,7 +54,7 @@ class Router {
      */
     public function dispatch(Request $request): void {
         $method = $request->getMethod();
-        $path = $this->normalizePath($request->getPath());
+        $path = self::normalizePath($request->getPath());
 
         // Emit correlation before middleware so rejected CORS/rate-limit
         // requests still satisfy the API contract and can be traced in logs.
@@ -192,7 +192,7 @@ class Router {
     /**
      * Normaliza la ruta eliminando barras inclinadas duplicadas y finales.
      */
-    private function normalizePath(string $path): string {
+    public static function normalizePath(string $path): string {
         // Treat repeated separators as the same route. Request already strips
         // the query string, so only the path component is normalized here.
         $collapsed = preg_replace('#/{2,}#', '/', $path) ?? $path;

@@ -26,7 +26,7 @@ class HttpException extends Exception {
         array $details = []
     ) {
         $this->statusCode = $statusCode;
-        $this->errorCode = $errorCode ?? self::codeForStatus($statusCode);
+        $this->errorCode = $errorCode ?? Response::codeForStatus($statusCode);
         $this->details = $details;
         parent::__construct($message, $statusCode);
     }
@@ -81,19 +81,4 @@ class HttpException extends Exception {
         return new self($message, 500, 'INTERNAL_ERROR', $details);
     }
 
-    private static function codeForStatus(int $statusCode): string {
-        return match ($statusCode) {
-            400 => 'BAD_REQUEST',
-            401 => 'UNAUTHORIZED',
-            403 => 'FORBIDDEN',
-            404 => 'NOT_FOUND',
-            405 => 'METHOD_NOT_ALLOWED',
-            409 => 'CONFLICT',
-            422 => 'VALIDATION_ERROR',
-            429 => 'TOO_MANY_REQUESTS',
-            502 => 'BAD_GATEWAY',
-            503 => 'SERVICE_UNAVAILABLE',
-            default => $statusCode >= 500 ? 'INTERNAL_ERROR' : 'ERROR',
-        };
-    }
 }

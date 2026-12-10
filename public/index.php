@@ -36,7 +36,6 @@ if (file_exists($bootstrapFile)) {
 use App\Core\Request;
 use App\Core\Router;
 use App\Core\Middleware;
-use App\Core\Config;
 
 // Importar Clases-Accion ADR (Action-Domain-Responder)
 use App\Features\Health\Actions\HealthCheckAction;
@@ -76,30 +75,18 @@ use App\Features\Reviews\Actions\RefreshReviewScoresAction;
 
 // 2. Soporte para ejecuciones desde la linea de comandos (Cron Jobs)
 if (PHP_SAPI === 'cli') {
-    global $argv;
-    $_SERVER['REQUEST_METHOD'] = 'POST';
     $cliRequestUri = $argv[1] ?? '/api/cron/cleanup';
-    if (!is_string($cliRequestUri) || trim($cliRequestUri) === '') {
-        $cliRequestUri = '/api/cron/cleanup';
-    }
-    $_SERVER['REQUEST_URI'] = $cliRequestUri;
-
-    // Keep CLI dispatch equivalent to HTTP: Request also parses REQUEST_URI,
-    // but populating $_GET here supports any legacy code that reads it directly.
-    $cliQuery = parse_url($cliRequestUri, PHP_URL_QUERY);
-    if (is_string($cliQuery) && $cliQuery !== '') {
-        parse_str($cliQuery, $cliQueryParams);
-        $_GET = is_array($cliQueryParams) ? $cliQueryParams : [];
-    } else {
-        $_GET = [];
-    }
+    $_SERVER['REQUEST_METHOD'] = 'POST';
+    $_SERVER['REQUEST_URI'] = is_string($cliRequestUri) && trim($cliRequestUri) !== ''
+        ? $cliRequestUri
+        : '/api/cron/cleanup';
 }
 
 // 3. Instanciar Request y Router
 $request = new Request();
 // Misma normalizacion que Router::normalizePath: sin esto /api//auth/me
 // enruta a AuthMeAction pero se salta esta cabecera.
-$requestPath = preg_replace('#/{2,}#', '/', $request->getPath()) ?? $request->getPath();
+$requestPath = Router::normalizePath($request->getPath());
 if (str_starts_with($requestPath, '/api/panel/')
     || str_starts_with($requestPath, '/api/auth/')
     || str_starts_with($requestPath, '/api/user/')) {
@@ -112,8 +99,7 @@ $middleware = new Middleware();
 $middleware
     ->add(Middleware::cors())
     ->add(Middleware::securityHeaders())
-    ->add(Middleware::requestId())
-    ->add(Middleware::rateLimit((int)Config::get('RATE_LIMIT_MAX_REQUESTS', '300'), (int)Config::get('RATE_LIMIT_WINDOW_SECONDS', '600')));
+    ->add(Middleware::rateLimit());
 
 $router->setMiddleware($middleware);
 

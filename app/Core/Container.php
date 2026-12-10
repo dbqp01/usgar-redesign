@@ -16,7 +16,7 @@ class Container implements ContainerInterface {
     private static ?Container $instance = null;
     /** @var array<string, object> */
     private array $instances = [];
-    /** @var array<string, callable|string> */
+    /** @var array<string, callable> */
     private array $bindings = [];
 
     public static function getInstance(): Container {
@@ -30,7 +30,7 @@ class Container implements ContainerInterface {
         $this->instances[$id] = $concrete;
     }
 
-    public function bind(string $abstract, callable|string $factory): void {
+    public function bind(string $abstract, callable $factory): void {
         $this->bindings[$abstract] = $factory;
     }
 
@@ -45,7 +45,7 @@ class Container implements ContainerInterface {
 
         if (isset($this->bindings[$id])) {
             $factory = $this->bindings[$id];
-            $object = is_callable($factory) ? $factory($this) : $this->get($factory);
+            $object = $factory($this);
             $this->instances[$id] = $object;
             return $object;
         }

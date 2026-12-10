@@ -76,7 +76,7 @@ npm run dev:all           # Astro en :4321 + API PHP en :8000 con proxy /api
 | `npm run test:unit` | Vitest sobre lógica TypeScript, sin servicios externos |
 | `npm run test:php` | Suite PHP aislada con su propio `.env` de pruebas |
 | `npm run test:e2e` | Playwright; pasa un spec con `npm run test:e2e -- <spec>` |
-| `php tests/api-harness.php` | Contrato del flujo de reserva vía curl |
+| `php tests/user-flow.php` | Flujo completo de reserva vía curl + casos adversariales |
 | `npm run build` | Build estático y copia de `app/`, `vendor/` y `cron/` a `dist/` |
 | `npm run audit:security`, `audit:seo`, `audit:content`, `audit:csp` | Auditorías. Las de contenido y CSP necesitan `npm run build` antes |
 
