@@ -1,6 +1,6 @@
 # STATE — Backend USGAR (estado actual)
 
-> **Última verificación: 2026-10-20 11:30–12:45, 15:50–16:15 y 18:25–18:35, contra producción.**
+> **Última verificación: 2026-10-20 (flujo de pago) y 2026-12-09 (catálogo y hold real de prueba), contra producción.**
 > Este archivo describe **lo que el sistema es hoy**, no lo que se hizo. La
 > bitácora de sesiones (2026-08 → 2026-10) está en
 > [`docs/archive/state-log-2026-08-10.md`](archive/state-log-2026-08-10.md).
@@ -35,6 +35,30 @@
 (S/. 660.67) con su fila en `qlo_order_payment`, booking con `id_room`
 heredado y hold liberado. Datos crudos y trazas:
 [`docs/archive/state-log-2026-08-10.md`](archive/state-log-2026-08-10.md).
+
+### Catálogo QloApps (verificado 2026-12-09)
+
+- La BD `u941268346_usgar_bd` (26 MB) tiene **20 habitaciones físicas y 4 tipos**
+  (`qlo_htl_room_information` / `qlo_htl_room_type`). Los 4 productos y sus
+  filas en `qlo_product_shop` estaban con `active=0` (por eso `GET /api/rooms`
+  devolvía `[]`), las 20 habitaciones con `id_status=2` (Inactive) y los
+  productos con `show_at_front=0`; en ese estado **ninguna reserva podía
+  crearse** (`/api/bookings` respondía «Las habitaciones solicitadas no están
+  disponibles»). Se dejaron en el estado operativo: productos `active=1` +
+  `show_at_front=1`, habitaciones `id_status=1`. Revertir solo si el hotel deja
+  de vender: `UPDATE qlo_product SET active=0, show_at_front=0 WHERE id_product
+  IN (1,2,3,4)` y `UPDATE qlo_htl_room_information SET id_status=2 WHERE
+  id_hotel=1` (además de `qlo_product_shop.active=0`, id_shop=1).
+- La hoja del dueño lista `Dto NIÑA 211`, que **no existe** en QloApps (solo hay
+  20 `room_num`: 101–107, 201–207, 301–303, KILLA, CHASKA, INTY). El import debe
+  bloquear esa fila; no inventar el mapeo.
+- `qlo_htl_room_type.max_guests=2` en los 4 tipos: probablemente bajo para
+  Triple/Familiar; confirmar con el dueño antes de vender 3+ huéspedes.
+- **Hold real de prueba (2026-12-09)**: `TEST-PROD-1` creó el hold en QloApps
+  (orden 1, habitación física 102 del tipo Doble — el webservice asigna la
+  primera libre del tipo), el sitio pasó a 11/12 Dobles en ese rango, y al
+  cancelar + `cron/cleanup.php` la habitación volvió a 12/12. La orden 1 quedó
+  «Cancelado» (referencia `LLMRGUZLW`); es la única orden en la BD.
 
 ### Entorno y despliegue
 
@@ -103,6 +127,15 @@ heredado y hold liberado. Datos crudos y trazas:
 
 ## Deuda técnica abierta
 
+- **Holds en el calendario (corregido en repo, sin desplegar)**: `GET
+  /api/rooms/calendar` contaba dos veces un hold activo (booking_detail del
+  webservice + `provisional_bookings`), mientras `GET /api/rooms` sí deduplica;
+  con holds de Excel (expiran en el checkout) el calendario subestimaba
+  disponibilidad durante meses. Se añadió el mismo `NOT EXISTS` de
+  `getAvailableRooms()` a `getAvailabilityCalendar()`. También se hizo
+  tolerante a NULL el lookup de `PS_OS_CANCELED` (instalación fresca guarda
+  `id_shop_group`/`id_shop` en NULL y la orden del hold quedaba «awaiting
+  payment»). Pendiente: commit + deploy y volver a verificar en producción.
 - **P2-7**: `Response::json()` hace `exit()` dentro de la clase → moverlo al
   front controller. Diferido: ~40 call sites asumen que la respuesta termina el
   script; tocarlo sin refactorizar las acciones es una regresión.

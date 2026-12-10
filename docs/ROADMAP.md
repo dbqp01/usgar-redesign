@@ -38,6 +38,37 @@ Quedan puntos que necesitan decisión o dato del dueño:
   del webservice aún no está verificado.
 - [ ] **Cancelaciones por refund/chargeback**: hoy son manuales.
 
+## Excel como BD — sincronización con la hoja del dueño
+
+Contrato y hallazgos en [`specs/excel-sync.spec.md`](specs/excel-sync.spec.md).
+
+- [x] Cuenta de servicio creada y verificada el 2026-12-09 sobre una copia
+      nativa: lectura y escritura de `IMPORT` por API (ver spec).
+- [x] Hoja real convertida a Google Sheet nativo (2026-12-09), compartida con
+      dueño, editores y cuenta de servicio; pestaña `IMPORT` con cabecera.
+- [ ] Transferir la propiedad del archivo nativo al dueño y avisar al equipo
+      que deje de usar el `.xlsx` original (quedan dos archivos con el mismo
+      nombre).
+- [ ] Configurar `GOOGLE_SA_KEY_FILE` (o email + PEM) y `GOOGLE_SHEET_ID` en
+      las variables de entorno de Hostinger.
+- [x] Validador + dry-run + apply idempotente implementados con tests (29
+      focalizados, PHPStan nivel 7 limpio).
+- [x] Apply verificado en staging local (MariaDB 11 + webservice QloApps
+      simulado) el 2026-12-09: orden pagada, hold, idempotencia, cancelacion y
+      pago posterior. Ver spec para el detalle.
+- [x] Apply contra QloApps real de producción (2026-12-09, autorizado): hold
+      `TEST-PROD-1` creado (orden 1, habitación 102, `2027-01-10→12`), sitio en
+      11/12 Dobles, cancelación + `cron/cleanup.php` liberaron la habitación
+      (12/12) y la segunda corrida no aplicó nada. Filas de prueba borradas del
+      ledger y `provisional_bookings`; acceso MySQL externo retirado. Detalle en
+      [`specs/excel-sync.spec.md`](specs/excel-sync.spec.md).
+- [x] Mapeo verificado (2026-12-09): los 20 `room_num` reales coinciden con la
+      hoja salvo **`211`**, que no existe en QloApps. El apply la bloquea.
+- [ ] Desplegar los dos fixes del PMS verificados en el repo (dedupe de holds
+      en `/api/rooms/calendar` y lookup `PS_OS_CANCELED` tolerante a NULL) y
+      volver a probar un hold en producción.
+- [ ] Agregar el espejo `WEB` (reservas del sitio) sin bloquear el flujo de reserva.
+
 ## Channel manager — pasos de activación
 
 - [ ] Confirmar con Webkul antes de pagar: conectividad Booking/Expedia
