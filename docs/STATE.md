@@ -1,6 +1,6 @@
 # STATE — Backend USGAR (estado actual)
 
-> **Última verificación: 2026-10-20 (flujo de pago), 2026-12-09 (catálogo y hold real de prueba) y 2026-12-10 (deploy de los fixes del PMS), contra producción.**
+> **Última verificación: 2026-10-20 (flujo de pago), 2026-12-09 (catálogo y hold real de prueba) y 2026-12-10 (deploy de los fixes del PMS y activación de la sync de la hoja), contra producción.**
 > Este archivo describe **lo que el sistema es hoy**, no lo que se hizo. La
 > bitácora de sesiones (2026-08 → 2026-10) está en
 > [`docs/archive/state-log-2026-08-10.md`](archive/state-log-2026-08-10.md).
@@ -84,11 +84,24 @@ heredado y hold liberado. Datos crudos y trazas:
   siguiente request). El `.env` de la raíz está en
   `.env.pre-hpanel-2026-10-19` (el código ya no lo lee). La página «Sitios web →
   Variables de entorno» **no** reescribe el archivo: no sirve.
-- **Crons en producción (solo estos 5)**: `process_outbox` (5 min),
+- **Crons en producción (solo estos 6)**: `process_outbox` (5 min),
   `reconcile_payments` (15 min), `cleanup` (10 min), `manual-review` (20 min),
-  `refresh-reviews` (03:00).
+  `refresh-reviews` (03:00) y `excel-sync` (10 min, activado el 2026-12-10).
 - **PHP 8.4** en el sitio y en el CMS, con las opciones del CMS en **defaults**
   (`display_errors=Off`, `log_errors=Off`).
+
+### Sincronización con la hoja del dueño (Excel/Google Sheets)
+
+- Activa en producción desde el **2026-12-10** (deploy `b01df27`): clave JSON
+  de la cuenta de servicio en `hbuilds/config/` (fuera de `public_html`) y
+  `GOOGLE_SA_KEY_FILE` / `GOOGLE_SHEET_ID` / `EXCEL_ROOM_CODES` /
+  `EXCEL_SYNC_ENABLED=1` en hPanel.
+- Cron `*/10 * * * *`: apply de `IMPORT` + espejo `WEB`
+  (`cron/excel-sync.php --google --apply`). Primera corrida real (17:51):
+  `Filas: 0`, `Errores: 0`, `Aplicadas: 0`, `Espejo WEB: 0 reservas`; la
+  pestaña `WEB` quedó creada con la cabecera de 12 columnas.
+  `GET /api/health` → `healthy` / `database: online`; `GET /api/rooms` sin
+  cambios. Detalle y contrato: [`specs/excel-sync.spec.md`](specs/excel-sync.spec.md).
 
 ### Estado verificado el 2026-10-20
 
@@ -130,6 +143,7 @@ heredado y hold liberado. Datos crudos y trazas:
 | Pasar MP a credenciales reales | dueño | Solo cuando se vaya a cobrar de verdad |
 | Configurar SMTP (`SMTP_*`) | dueño | Sin SMTP no sale el email de confirmación (fail-soft por diseño) |
 | Activar QloApps Channel Manager | dueño | Activación de pago (Webkul) |
+| Transferir la propiedad del Google Sheet nativo al dueño | dueño | La conversión crea un archivo nuevo y no hereda sharing (Share → Editor → Transferir propiedad) |
 
 ## Deuda técnica abierta
 

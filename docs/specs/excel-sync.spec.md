@@ -1,6 +1,6 @@
 # Spec: Sincronización con la hoja de planificación («Excel como BD»)
 
-**Estado:** en desarrollo (apply verificado contra producción y espejo WEB implementado; apagado por `EXCEL_SYNC_ENABLED=0`)
+**Estado:** activo en producción desde 2026-12-10 (cron cada 10 min: apply + espejo WEB; `EXCEL_SYNC_ENABLED=1`)
 **Código:** `app/Features/Panel/` (import/apply/mirror), `cron/excel-sync.php` (apply + espejo WEB) y `scripts/excel-import-dryrun.php` (solo dev)
 **Docs relacionadas:** [`PMS.md`](../PMS.md) §D · [`ARCHITECTURE.md`](../ARCHITECTURE.md) · [`ROADMAP.md`](../ROADMAP.md)
 
@@ -193,6 +193,15 @@ hasta que exista un espejo desde el PMS.
   `USGAR TEST IA - Planing (copia)`: cuenta de servicio con Editor, escritura de
   6 filas en `IMPORT` y lectura del mismo rango por `--google` (4 aceptadas,
   2 rechazadas, 1 aviso).
+- **Producción 2026-12-10 (activación completa)**: clave JSON de la cuenta de
+  servicio subida a `hbuilds/config/` (fuera de `public_html`) y
+  `GOOGLE_SA_KEY_FILE`, `GOOGLE_SHEET_ID`, `EXCEL_ROOM_CODES` y
+  `EXCEL_SYNC_ENABLED=1` guardados en hPanel (efecto inmediato). Cron de
+  Hostinger `*/10 * * * *`:
+  `/usr/bin/php /home/u941268346/domains/usgarhoteles.com/public_html/cron/excel-sync.php --google --apply`.
+  Primera ejecución real (17:51): `Filas: 0`, `Errores: 0`, `Aplicadas: 0`,
+  `Espejo WEB: 0 reservas`; la pestaña `WEB` quedó creada con la cabecera de 12
+  columnas. `/api/health` (`healthy`, BD online) y `/api/rooms` sin cambios.
 - **Hoja real convertida el 2026-12-09**: existe un Google Sheet nativo
   `Planing Usgar San Pedro 2025` (sin el badge `.xlsx`) con `Hoja1` intacta y la
   pestaña `IMPORT` (solo cabecera). La cuenta de servicio, el dueño original y
@@ -231,13 +240,13 @@ dueño; para producción se recomienda un proyecto propio y rotar la clave.
 
 ## Desviaciones conocidas / TODO
 
-- Cuenta de servicio creada y con acceso de Editor a la hoja real; falta
-  configurar `GOOGLE_SA_*`/`GOOGLE_SHEET_ID` en Hostinger y transferir la
-  propiedad del archivo nativo al dueño.
+- Cuenta de servicio con acceso de Editor a la hoja real y credenciales ya
+  configuradas en Hostinger; falta transferir la propiedad del archivo nativo
+  al dueño (paso manual de Google).
 - El mapeo `room_code` → habitación física se resuelve por
   `qlo_htl_room_information.room_num` (no hace falta `RoomTypeRegistry`); el
   tipo de habitación sale de `id_product`. `211` se bloquea por no existir.
 - Mientras una reserva manual no se aplique a QloApps, no bloquea OTAs.
-- Espejo `WEB` implementado el 2026-12-10 (pendiente de desplegar): la pestaña
-  `WEB` debe crearse una vez; si falta, el cron falla solo en el espejo.
+- Espejo `WEB` desplegado y activo el 2026-12-10: el cron crea la pestaña si
+  falta (`ensureSheet`); un fallo del espejo no afecta al apply ni a la reserva.
 - La pestaña `Hoja1` queda como está: el sistema no la parsea ni la modifica.
